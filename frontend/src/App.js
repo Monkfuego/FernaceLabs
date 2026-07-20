@@ -1,0 +1,73 @@
+import React, { useState, useEffect } from "react";
+import "@/App.css";
+import "@/premium.css";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Toaster } from '@/components/ui/sonner';
+
+// Components
+import LoadingScreen from '@/components/LoadingScreen';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+
+// Pages
+import Home from '@/pages/Home';
+import Work from '@/pages/Work';
+import Services from '@/pages/Services';
+import About from '@/pages/About';
+import Blog from '@/pages/Blog';
+import Contact from '@/pages/Contact';
+import NotFound from '@/pages/NotFound';
+import Privacy from '@/pages/Privacy';
+import Terms from '@/pages/Terms';
+import Cookies from '@/pages/Cookies';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
+function App() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  const handleLoadingComplete = () => {
+    setIsLoading(false);
+  };
+
+  return (
+    <div className="App">
+      {isLoading && <LoadingScreen onLoadingComplete={handleLoadingComplete} />}
+      
+      {!isLoading && (
+        <BrowserRouter>
+          <ScrollToTop />
+          <Header />
+          
+          <main>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/work" element={<Work />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/cookies" element={<Cookies />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+          
+          <Footer />
+          <Toaster />
+        </BrowserRouter>
+      )}
+    </div>
+  );
+}
+
+export default App;
