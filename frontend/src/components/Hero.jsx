@@ -19,15 +19,6 @@ const Hero = () => {
       
       <div className="hero-container">
         <div className="hero-content">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="hero-label"
-          >
-            <span className="hero-label-text">Rexx / Digital Solutions</span>
-          </motion.div>
-
           <div className="hero-title-wrapper">
             {textLines.map((line, index) => (
               <div key={index} className="hero-title-line-wrapper">
@@ -37,7 +28,7 @@ const Hero = () => {
                   animate={isInView ? { y: 0, opacity: 1 } : { y: 120, opacity: 0 }}
                   transition={{
                     duration: 0.9,
-                    delay: index * 0.12 + 0.2,
+                    delay: index * 0.12 + 0.1,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                 >
