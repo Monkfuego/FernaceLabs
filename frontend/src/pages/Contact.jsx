@@ -123,6 +123,7 @@ const Contact = () => {
                     required
                     className="contact-form-input"
                     placeholder="Your name"
+                    data-testid="contact-name-input"
                   />
                 </div>
 
@@ -137,6 +138,7 @@ const Contact = () => {
                     required
                     className="contact-form-input"
                     placeholder="your@email.com"
+                    data-testid="contact-email-input"
                   />
                 </div>
 
@@ -150,6 +152,7 @@ const Contact = () => {
                     onChange={handleChange}
                     className="contact-form-input"
                     placeholder="Your company name"
+                    data-testid="contact-company-input"
                   />
                 </div>
 
@@ -161,6 +164,7 @@ const Contact = () => {
                     value={formData.budget}
                     onChange={handleChange}
                     className="contact-form-input"
+                    data-testid="contact-budget-select"
                   >
                     <option value="">Select a range</option>
                     <option value="5k-10k">$5,000 - $10,000</option>
@@ -181,6 +185,7 @@ const Contact = () => {
                     rows={6}
                     className="contact-form-input"
                     placeholder="Tell me about your project..."
+                    data-testid="contact-message-input"
                   />
                 </div>
 
@@ -188,6 +193,7 @@ const Contact = () => {
                   type="submit"
                   disabled={isSubmitting}
                   className="contact-form-submit"
+                  data-testid="contact-submit-button"
                 >
                   {isSubmitting ? 'Sending...' : 'Send Message'}
                   <Send className="w-4 h-4 ml-2" />
