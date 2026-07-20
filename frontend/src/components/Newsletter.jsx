@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { subscribeNewsletter } from '../utils/api';
 
 const Newsletter = () => {
   const [email, setEmail] = useState('');
@@ -13,14 +14,19 @@ const Newsletter = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await subscribeNewsletter(email);
       toast.success("Subscribed!", {
         description: "You've been added to our newsletter.",
       });
       setEmail('');
+    } catch (err) {
+      toast.error("Subscription failed", {
+        description: "Please try again in a moment.",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (

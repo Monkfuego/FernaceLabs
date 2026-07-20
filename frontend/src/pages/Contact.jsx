@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Mail, MapPin, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { submitInquiry } from '../utils/api';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -26,14 +27,26 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await submitInquiry({
+        name: formData.name,
+        email: formData.email,
+        service: formData.company ? `General (${formData.company})` : 'General Inquiry',
+        message: formData.message,
+        company: formData.company,
+        budget: formData.budget,
+      });
       toast.success("Message Sent!", {
         description: "Thanks for reaching out. I'll get back to you within 24 hours.",
       });
       setFormData({ name: '', email: '', company: '', message: '', budget: '' });
+    } catch (err) {
+      toast.error("Could not send message", {
+        description: "Please try again in a moment.",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   return (

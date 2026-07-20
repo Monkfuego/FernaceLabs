@@ -10,6 +10,8 @@ const Header = () => {
   const navItems = [
     { name: 'Work', path: '/work' },
     { name: 'Services', path: '/services' },
+    { name: 'Pricing', path: '/pricing' },
+    { name: 'Demo', path: '/demo' },
     { name: 'About', path: '/about' },
     { name: 'Blog', path: '/blog' },
     { name: 'Contact', path: '/contact' },
