@@ -20,7 +20,7 @@ const Pricing = () => {
           >
             <h1 className="page-title">Simple, Transparent <span className="italic-accent">Pricing</span></h1>
             <p className="page-description">
-              Clear starting prices for every service. Book a 30-minute consultation call for just $5 to discuss your project in detail.
+              Clear starting prices for every service. Book a 30-minute consultation call for just ₹299 to discuss your project in detail.
             </p>
           </motion.div>
         </div>
@@ -68,7 +68,7 @@ const Pricing = () => {
                   onClick={() => setSelectedService(plan.service)}
                   data-testid={`pricing-book-${plan.id}`}
                 >
-                  Book a Call — $5
+                  Book a Call — ₹299
                 </button>
               </motion.div>
             ))}
@@ -81,7 +81,7 @@ const Pricing = () => {
             transition={{ delay: 0.6 }}
           >
             <p>
-              All prices are starting points and scale with project scope. The $5 booking fee secures a dedicated
+              All prices are starting points and scale with project scope. The ₹299 booking fee secures a dedicated
               consultation call and is credited toward your project if you proceed.
             </p>
           </motion.div>

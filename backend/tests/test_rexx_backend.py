@@ -1,9 +1,11 @@
 """
-Backend tests for Rexx portfolio site:
+Backend tests for Rexx portfolio site (Razorpay era):
 - /api/inquiries (POST): stores + triggers emails (best-effort)
 - /api/newsletter (POST): idempotent subscribe
-- /api/payments/checkout (POST): Stripe Flow B — creates session, persists transaction, ignores client amount
-- /api/payments/status/{session_id} (GET): valid + unknown session behavior
+- /api/payments/create-order (POST): Razorpay order creation — fixed 29900 paise
+- /api/payments/verify (POST): rejects bad signatures with 400, no 'paid' flip
+- /api/payments/status/{order_id} (GET): valid pending + 404 for unknown
+- Stripe endpoints must be gone
 """
 import os
 import uuid
@@ -12,7 +14,6 @@ import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL")
 if not BASE_URL:
-    # fall back to frontend .env
     from pathlib import Path
     env_path = Path("/app/frontend/.env")
     if env_path.exists():
@@ -62,7 +63,7 @@ def test_create_inquiry_invalid_email(http):
         f"{API}/inquiries",
         json={"name": "X", "email": "not-an-email", "service": "Web", "message": "hi"},
     )
-    assert r.status_code == 422  # pydantic EmailStr validation
+    assert r.status_code == 422
 
 
 # ---------- Newsletter ----------
@@ -70,14 +71,11 @@ def test_newsletter_subscribe_and_idempotent(http):
     email = f"news_{uuid.uuid4().hex[:8]}@example.com"
     r1 = http.post(f"{API}/newsletter", json={"email": email})
     assert r1.status_code == 200
-    d1 = r1.json()
-    assert d1.get("status") == "success"
+    assert r1.json().get("status") == "success"
 
-    # Same email twice should not error
     r2 = http.post(f"{API}/newsletter", json={"email": email})
     assert r2.status_code == 200
-    d2 = r2.json()
-    assert d2.get("status") == "success"
+    assert r2.json().get("status") == "success"
 
 
 def test_newsletter_invalid_email(http):
@@ -85,55 +83,103 @@ def test_newsletter_invalid_email(http):
     assert r.status_code == 422
 
 
-# ---------- Payments ----------
+# ---------- Razorpay Payments ----------
 @pytest.fixture(scope="module")
-def created_session(http):
+def created_order(http):
     payload = {
         "service": "AI Agents",
-        "origin_url": BASE_URL,
         "name": "TEST_Buyer",
         "email": f"buyer_{uuid.uuid4().hex[:8]}@example.com",
         "message": "Booking a call",
-        # Also send a bogus amount — server MUST ignore it (fixed $5)
+        # Server MUST ignore any client-supplied amount
         "amount": 9999,
     }
-    r = http.post(f"{API}/payments/checkout", json=payload, timeout=60)
-    assert r.status_code == 200, f"checkout failed: {r.status_code} {r.text}"
-    data = r.json()
-    assert "checkout_url" in data and "session_id" in data
-    return data
+    r = http.post(f"{API}/payments/create-order", json=payload, timeout=60)
+    assert r.status_code == 200, f"create-order failed: {r.status_code} {r.text}"
+    return r.json()
 
 
-def test_checkout_returns_stripe_url(created_session):
-    url = created_session["checkout_url"]
-    assert isinstance(url, str) and url.startswith("http")
-    assert "stripe.com" in url, f"Expected stripe URL, got: {url}"
+def test_create_order_returns_expected_shape(created_order):
+    data = created_order
+    assert "order_id" in data and data["order_id"].startswith("order_"), data
+    assert data["amount"] == 29900, f"Expected 29900 paise, got {data.get('amount')}"
+    assert data["currency"] == "INR"
+    assert "key_id" in data and data["key_id"].startswith("rzp_test_"), data
+    assert data.get("booking_fee_inr") == 299
 
 
-def test_checkout_session_id_present(created_session):
-    sid = created_session["session_id"]
-    assert isinstance(sid, str) and len(sid) > 0
-    assert sid.startswith("cs_")  # Stripe session ids begin with cs_
-
-
-def test_checkout_ignores_client_amount(http, created_session):
-    """Server must enforce fixed $5. Poll payment_status endpoint and verify the
-    persisted record reflects fixed pricing (pending & unpaid initially)."""
-    sid = created_session["session_id"]
-    r = http.get(f"{API}/payments/status/{sid}", timeout=30)
+def test_create_order_ignores_client_amount(http):
+    # Fresh call with an inflated bogus amount — must still return 29900
+    r = http.post(f"{API}/payments/create-order", json={
+        "service": "Web",
+        "name": "TEST_Cheat",
+        "email": f"cheat_{uuid.uuid4().hex[:8]}@example.com",
+        "message": "",
+        "amount": 100000000,
+    }, timeout=60)
     assert r.status_code == 200
     data = r.json()
-    assert data.get("session_id") == sid
-    # Freshly created, unpaid session
-    assert data.get("payment_status") in ("pending", "unpaid", "no_payment_required"), data
-    assert data.get("payment_status") != "paid"
+    assert data["amount"] == 29900
+    assert data["booking_fee_inr"] == 299
 
 
-def test_status_unknown_session_404(http):
-    r = http.get(f"{API}/payments/status/cs_test_unknown_{uuid.uuid4().hex}")
+def test_payment_status_pending_for_new_order(http, created_order):
+    order_id = created_order["order_id"]
+    r = http.get(f"{API}/payments/status/{order_id}", timeout=30)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["order_id"] == order_id
+    assert data["payment_status"] == "pending"
+    assert data["status"] == "created"
+    assert data["service"] == "AI Agents"
+
+
+def test_payment_status_unknown_order_404(http):
+    r = http.get(f"{API}/payments/status/order_unknown_{uuid.uuid4().hex}")
     assert r.status_code == 404
 
 
-def test_checkout_missing_required_fields(http):
-    r = http.post(f"{API}/payments/checkout", json={"service": "X"})
+def test_verify_rejects_bad_signature_and_does_not_mark_paid(http, created_order):
+    """Use a real order_id but a fake payment_id + signature. Must return 400
+    (bad signature) AND the transaction must NOT be flipped to paid."""
+    order_id = created_order["order_id"]
+    r = http.post(f"{API}/payments/verify", json={
+        "razorpay_order_id": order_id,
+        "razorpay_payment_id": "pay_FAKE_fakefake123",
+        "razorpay_signature": "deadbeef" * 8,
+    }, timeout=30)
+    assert r.status_code == 400, f"Expected 400 bad signature, got {r.status_code}: {r.text}"
+
+    # Verify the transaction is NOT marked paid
+    s = http.get(f"{API}/payments/status/{order_id}", timeout=30)
+    assert s.status_code == 200
+    data = s.json()
+    assert data["payment_status"] != "paid", data
+    # After a failed signature, backend sets it to 'failed'
+    assert data["payment_status"] in ("failed", "pending"), data
+
+
+def test_verify_unknown_order_returns_404(http):
+    r = http.post(f"{API}/payments/verify", json={
+        "razorpay_order_id": f"order_unknown_{uuid.uuid4().hex}",
+        "razorpay_payment_id": "pay_fake",
+        "razorpay_signature": "sig_fake",
+    })
+    assert r.status_code == 404
+
+
+def test_create_order_missing_required_fields(http):
+    r = http.post(f"{API}/payments/create-order", json={"service": "X"})
     assert r.status_code == 422
+
+
+# ---------- Stripe endpoints must be gone ----------
+def test_stripe_checkout_endpoint_removed(http):
+    r = http.post(f"{API}/payments/checkout", json={"service": "X"})
+    # Either 404 (route absent) or 405 (method not allowed) is acceptable
+    assert r.status_code in (404, 405), f"Expected 404/405, got {r.status_code}: {r.text[:200]}"
+
+
+def test_stripe_checkout_get_removed(http):
+    r = http.get(f"{API}/payments/checkout")
+    assert r.status_code in (404, 405)

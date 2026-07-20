@@ -5,18 +5,12 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 import httpx
+import razorpay
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
-from emergentintegrations.payments.stripe.checkout import (
-    StripeCheckout,
-    CheckoutSessionRequest,
-    CheckoutSessionResponse,
-    CheckoutStatusResponse,
-)
 
 
 ROOT_DIR = Path(__file__).parent
@@ -32,12 +26,16 @@ EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
 EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Rexx")
 INQUIRY_NOTIFICATION_EMAIL = os.environ.get("INQUIRY_NOTIFICATION_EMAIL", "hello@rexx.dev")
+NOTIFY_EMAILS = [e.strip() for e in INQUIRY_NOTIFICATION_EMAIL.split(",") if e.strip()]
 
-# Stripe config (Flow B - shared test sandbox / BYOK)
-STRIPE_API_KEY = os.environ.get("STRIPE_API_KEY", "sk_test_emergent")
+# Razorpay config
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+razorpay_client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
 
-# Fixed server-side booking fee ($5 flat for all services)
-BOOKING_FEE_USD = 5.0
+# Fixed server-side booking fee (INR)
+BOOKING_FEE_INR = int(os.environ.get("BOOKING_FEE_INR", "299"))
+BOOKING_FEE_PAISE = BOOKING_FEE_INR * 100
 
 # Create the main app without a prefix
 app = FastAPI()
@@ -78,13 +76,17 @@ class NewsletterCreate(BaseModel):
     email: EmailStr
 
 
-class CheckoutRequest(BaseModel):
+class OrderRequest(BaseModel):
     service: str
-    origin_url: str
-    # Inquiry details captured with the booking
     name: str
     email: EmailStr
     message: Optional[str] = ""
+
+
+class VerifyRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
 
 
 # ==================== EMAIL HELPER ====================
@@ -115,6 +117,11 @@ async def send_email(recipient_email: str, subject: str, html_content: str, repl
     except Exception as e:
         logger.error(f"Email send error: {str(e)}")
         return None
+
+
+async def notify_owner(subject: str, html: str, reply_to: Optional[str] = None):
+    for addr in NOTIFY_EMAILS:
+        await send_email(addr, subject, html, reply_to=reply_to)
 
 
 def owner_inquiry_html(name, email, service, message, company, budget):
@@ -211,8 +218,7 @@ async def create_inquiry(inquiry: InquiryCreate):
     await db.inquiries.insert_one(doc)
 
     # Notify owner + confirm to visitor
-    await send_email(
-        INQUIRY_NOTIFICATION_EMAIL,
+    await notify_owner(
         f"New Inquiry: {inquiry.service} — {inquiry.name}",
         owner_inquiry_html(inquiry.name, inquiry.email, inquiry.service,
                            inquiry.message, inquiry.company, inquiry.budget),
@@ -239,105 +245,118 @@ async def subscribe_newsletter(payload: NewsletterCreate):
     return {"status": "success", "message": "Subscribed successfully"}
 
 
-# ==================== STRIPE PAYMENTS (Flow B) ====================
-@api_router.post("/payments/checkout")
-async def create_checkout(req: CheckoutRequest, request: Request):
-    host_url = str(request.base_url)
-    webhook_url = f"{host_url}api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-
-    success_url = f"{req.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"
-    cancel_url = f"{req.origin_url}/payment/cancel"
-
-    checkout_req = CheckoutSessionRequest(
-        amount=BOOKING_FEE_USD,
-        currency="usd",
-        success_url=success_url,
-        cancel_url=cancel_url,
-        metadata={
-            "service": req.service,
-            "name": req.name,
-            "email": req.email,
-            "type": "call_booking",
-        },
-    )
-    session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(checkout_req)
+# ==================== RAZORPAY PAYMENTS ====================
+@api_router.post("/payments/create-order")
+async def create_order(req: OrderRequest):
+    # Amount is fixed server-side (never trust the client)
+    try:
+        order = razorpay_client.order.create({
+            "amount": BOOKING_FEE_PAISE,
+            "currency": "INR",
+            "payment_capture": 1,
+            "notes": {
+                "service": req.service,
+                "name": req.name,
+                "email": req.email,
+                "type": "call_booking",
+            },
+        })
+    except Exception as e:
+        logger.error(f"Razorpay order create error: {str(e)}")
+        raise HTTPException(502, "Could not create payment order")
 
     await db.payment_transactions.insert_one({
-        "session_id": session.session_id,
+        "order_id": order["id"],
         "service": req.service,
         "name": req.name,
         "email": req.email,
         "message": req.message,
-        "amount": BOOKING_FEE_USD,
-        "currency": "usd",
-        "status": "initiated",
+        "amount": BOOKING_FEE_INR,
+        "currency": "INR",
+        "status": "created",
         "payment_status": "pending",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat(),
     })
-    return {"checkout_url": session.url, "session_id": session.session_id}
+    return {
+        "order_id": order["id"],
+        "amount": BOOKING_FEE_PAISE,
+        "currency": "INR",
+        "key_id": RAZORPAY_KEY_ID,
+        "booking_fee_inr": BOOKING_FEE_INR,
+    }
 
 
-@api_router.get("/payments/status/{session_id}")
-async def get_payment_status(session_id: str):
-    record = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+@api_router.post("/payments/verify")
+async def verify_payment(req: VerifyRequest):
+    record = await db.payment_transactions.find_one({"order_id": req.razorpay_order_id}, {"_id": 0})
     if not record:
         raise HTTPException(404, "Transaction not found")
 
-    if record.get("payment_status") != "paid":
-        try:
-            stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
-            status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
-            if status.payment_status == "paid" or status.status == "complete":
-                updated = await db.payment_transactions.find_one_and_update(
-                    {"session_id": session_id, "payment_status": {"$ne": "paid"}},
-                    {"$set": {"status": "completed", "payment_status": "paid",
-                              "updated_at": datetime.now(timezone.utc).isoformat()}},
-                )
-                if updated:
-                    # Send booking notification emails once (guarded by status flip)
-                    await send_email(
-                        INQUIRY_NOTIFICATION_EMAIL,
-                        f"PAID Booking: {record['service']} — {record['name']}",
-                        owner_inquiry_html(record['name'], record['email'], record['service'],
-                                           record.get('message', ''), '', 'Paid $5 call booking'),
-                        reply_to=record['email'],
-                    )
-                    await send_email(
-                        record['email'],
-                        "Your call is booked — Rexx",
-                        visitor_confirmation_html(record['name'], record['service']),
-                    )
-                record = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
-        except Exception as e:
-            logger.error(f"Stripe status check error: {str(e)}")
+    # Verify signature
+    try:
+        razorpay_client.utility.verify_payment_signature({
+            "razorpay_order_id": req.razorpay_order_id,
+            "razorpay_payment_id": req.razorpay_payment_id,
+            "razorpay_signature": req.razorpay_signature,
+        })
+    except razorpay.errors.SignatureVerificationError:
+        await db.payment_transactions.update_one(
+            {"order_id": req.razorpay_order_id},
+            {"$set": {"status": "failed", "payment_status": "failed",
+                      "updated_at": datetime.now(timezone.utc).isoformat()}},
+        )
+        raise HTTPException(400, "Payment signature verification failed")
 
+    # Idempotent status flip — only send emails on the first successful verify
+    updated = await db.payment_transactions.find_one_and_update(
+        {"order_id": req.razorpay_order_id, "payment_status": {"$ne": "paid"}},
+        {"$set": {"status": "completed", "payment_status": "paid",
+                  "payment_id": req.razorpay_payment_id,
+                  "updated_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    if updated:
+        await notify_owner(
+            f"PAID Booking (₹{BOOKING_FEE_INR}): {record['service']} — {record['name']}",
+            owner_inquiry_html(record['name'], record['email'], record['service'],
+                               record.get('message', ''), '', f"Paid ₹{BOOKING_FEE_INR} call booking"),
+            reply_to=record['email'],
+        )
+        await send_email(
+            record['email'],
+            "Your call is booked — Rexx",
+            visitor_confirmation_html(record['name'], record['service']),
+        )
+
+    return {"status": "success", "payment_status": "paid", "service": record.get("service")}
+
+
+@api_router.get("/payments/status/{order_id}")
+async def get_payment_status(order_id: str):
+    record = await db.payment_transactions.find_one({"order_id": order_id}, {"_id": 0})
+    if not record:
+        raise HTTPException(404, "Transaction not found")
     return {
-        "session_id": record["session_id"],
+        "order_id": record["order_id"],
         "status": record["status"],
         "payment_status": record["payment_status"],
         "service": record.get("service"),
     }
 
 
-@api_router.post("/webhook/stripe")
-async def stripe_webhook(request: Request):
+@api_router.post("/webhook/razorpay")
+async def razorpay_webhook(request: Request):
     body = await request.body()
-    sig = request.headers.get("Stripe-Signature", "")
-    try:
-        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
-        webhook_response = await stripe_checkout.handle_webhook(body, sig)
-    except Exception as e:
-        logger.error(f"Webhook error: {str(e)}")
-        raise HTTPException(400, "Webhook processing failed")
-
-    if webhook_response.session_id and webhook_response.payment_status == "paid":
-        await db.payment_transactions.update_one(
-            {"session_id": webhook_response.session_id, "payment_status": {"$ne": "paid"}},
-            {"$set": {"status": "completed", "payment_status": "paid",
-                      "updated_at": datetime.now(timezone.utc).isoformat()}},
-        )
+    signature = request.headers.get("X-Razorpay-Signature", "")
+    webhook_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")
+    if webhook_secret:
+        try:
+            razorpay_client.utility.verify_webhook_signature(
+                body.decode(), signature, webhook_secret
+            )
+        except Exception as e:
+            logger.error(f"Razorpay webhook verification failed: {str(e)}")
+            raise HTTPException(400, "Invalid webhook signature")
     return {"status": "ok"}
 
 

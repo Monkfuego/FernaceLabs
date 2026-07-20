@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calendar, Loader2 } from 'lucide-react';
-import { createCheckout } from '../utils/api';
+import { useNavigate } from 'react-router-dom';
+import { createOrder, verifyPayment, loadRazorpayScript } from '../utils/api';
 import { toast } from 'sonner';
 
 const BookingModal = ({ isOpen, onClose, service }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -15,17 +17,63 @@ const BookingModal = ({ isOpen, onClose, service }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
+
     try {
-      const { checkout_url } = await createCheckout({
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        toast.error('Payment failed to load', { description: 'Check your connection and try again.' });
+        setIsLoading(false);
+        return;
+      }
+
+      const order = await createOrder({
         service,
         name: formData.name,
         email: formData.email,
         message: formData.message,
       });
-      window.location.href = checkout_url;
+
+      const options = {
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Rexx',
+        description: `Book a Call — ${service}`,
+        order_id: order.order_id,
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+        },
+        theme: { color: '#3b5bff' },
+        handler: async (response) => {
+          try {
+            await verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            onClose();
+            navigate(`/payment/success?status=paid&service=${encodeURIComponent(service)}`);
+          } catch (err) {
+            navigate('/payment/success?status=error');
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsLoading(false);
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', () => {
+        toast.error('Payment failed', { description: 'Please try again.' });
+        setIsLoading(false);
+      });
+      rzp.open();
     } catch (err) {
       toast.error('Something went wrong', {
-        description: 'Could not start checkout. Please try again.',
+        description: 'Could not start payment. Please try again.',
       });
       setIsLoading(false);
     }
@@ -61,7 +109,7 @@ const BookingModal = ({ isOpen, onClose, service }) => {
               </div>
               <h2 className="booking-modal-title">Book a Call</h2>
               <p className="booking-modal-subtitle">
-                For <strong>{service}</strong> — secure your 30-min consultation for just <strong>$5</strong>.
+                For <strong>{service}</strong> — secure your 30-min consultation for just <strong>₹299</strong>.
               </p>
             </div>
 
@@ -111,13 +159,13 @@ const BookingModal = ({ isOpen, onClose, service }) => {
                 data-testid="booking-submit-button"
               >
                 {isLoading ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Redirecting to payment...</>
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Opening payment...</>
                 ) : (
-                  <>Pay $5 &amp; Book Call</>
+                  <>Pay ₹299 &amp; Book Call</>
                 )}
               </button>
               <p className="booking-modal-note">
-                Secure payment via Stripe. You'll be redirected to complete your booking.
+                Secure payment via Razorpay. Cards, UPI, netbanking &amp; wallets accepted.
               </p>
             </form>
           </motion.div>
