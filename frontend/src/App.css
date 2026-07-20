@@ -45,10 +45,6 @@
   padding: 0;
 }
 
-body {
-  cursor: none !important;
-}
-
 body, html {
   overflow-x: hidden;
 }
