@@ -6,11 +6,15 @@ import os
 import logging
 import httpx
 import razorpay
+import bcrypt
+import jwt
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from fastapi import Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 
 ROOT_DIR = Path(__file__).parent
@@ -36,6 +40,52 @@ razorpay_client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
 # Fixed server-side booking fee (INR)
 BOOKING_FEE_INR = int(os.environ.get("BOOKING_FEE_INR", "299"))
 BOOKING_FEE_PAISE = BOOKING_FEE_INR * 100
+
+# Auth config
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_ALGORITHM = "HS256"
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+security = HTTPBearer(auto_error=False)
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def create_access_token(username: str) -> str:
+    payload = {
+        "sub": username,
+        "role": "admin",
+        "type": "access",
+        "exp": datetime.now(timezone.utc) + timedelta(hours=12),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+async def get_current_admin(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> dict:
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access" or payload.get("role") != "admin":
+            raise HTTPException(status_code=401, detail="Invalid token")
+        admin = await db.admin_users.find_one({"username": payload["sub"]})
+        if not admin:
+            raise HTTPException(status_code=401, detail="Admin not found")
+        return {"username": admin["username"], "role": "admin"}
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 # Create the main app without a prefix
 app = FastAPI()
@@ -87,6 +137,11 @@ class VerifyRequest(BaseModel):
     razorpay_order_id: str
     razorpay_payment_id: str
     razorpay_signature: str
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 # ==================== EMAIL HELPER ====================
@@ -360,8 +415,79 @@ async def razorpay_webhook(request: Request):
     return {"status": "ok"}
 
 
+# ==================== AUTH & ADMIN ====================
+@api_router.post("/auth/login")
+async def admin_login(payload: LoginRequest):
+    admin = await db.admin_users.find_one({"username": payload.username})
+    if not admin or not verify_password(payload.password, admin["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    token = create_access_token(admin["username"])
+    return {"token": token, "username": admin["username"], "role": "admin"}
+
+
+@api_router.get("/auth/me")
+async def admin_me(admin: dict = Depends(get_current_admin)):
+    return admin
+
+
+@api_router.get("/admin/stats")
+async def admin_stats(admin: dict = Depends(get_current_admin)):
+    total_inquiries = await db.inquiries.count_documents({})
+    total_bookings = await db.payment_transactions.count_documents({})
+    paid_bookings = await db.payment_transactions.count_documents({"payment_status": "paid"})
+    newsletter_subs = await db.newsletter.count_documents({})
+    revenue = paid_bookings * BOOKING_FEE_INR
+    return {
+        "total_inquiries": total_inquiries,
+        "total_bookings": total_bookings,
+        "paid_bookings": paid_bookings,
+        "newsletter_subscribers": newsletter_subs,
+        "revenue_inr": revenue,
+    }
+
+
+@api_router.get("/admin/inquiries")
+async def admin_inquiries(admin: dict = Depends(get_current_admin)):
+    items = await db.inquiries.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return items
+
+
+@api_router.get("/admin/bookings")
+async def admin_bookings(admin: dict = Depends(get_current_admin)):
+    items = await db.payment_transactions.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return items
+
+
+@api_router.get("/admin/newsletter")
+async def admin_newsletter(admin: dict = Depends(get_current_admin)):
+    items = await db.newsletter.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return items
+
+
 # Include the router in the main app
 app.include_router(api_router)
+
+
+@app.on_event("startup")
+async def seed_admin():
+    if not JWT_SECRET:
+        logger.warning("JWT_SECRET not set — admin auth disabled")
+        return
+    existing = await db.admin_users.find_one({"username": ADMIN_USERNAME})
+    if existing is None:
+        await db.admin_users.insert_one({
+            "username": ADMIN_USERNAME,
+            "password_hash": hash_password(ADMIN_PASSWORD),
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        logger.info(f"Seeded admin user: {ADMIN_USERNAME}")
+    elif not verify_password(ADMIN_PASSWORD, existing["password_hash"]):
+        await db.admin_users.update_one(
+            {"username": ADMIN_USERNAME},
+            {"$set": {"password_hash": hash_password(ADMIN_PASSWORD)}},
+        )
+        logger.info("Updated admin password from env")
 
 app.add_middleware(
     CORSMiddleware,
