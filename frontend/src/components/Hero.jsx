@@ -8,9 +8,9 @@ const Hero = () => {
   const isInView = useInView(ref, { once: true });
 
   const textLines = [
-    "Meaningful",
-    "Technical Solutions",
-    "For Your Business"
+    { text: "Meaningful", accent: false },
+    { text: "Technical Solutions", accent: false },
+    { text: "For Your Business", accent: true }
   ];
 
   return (
@@ -33,15 +33,15 @@ const Hero = () => {
               <div key={index} className="hero-title-line-wrapper">
                 <motion.h1
                   className="hero-title"
-                  initial={{ y: 100, opacity: 0 }}
-                  animate={isInView ? { y: 0, opacity: 1 } : { y: 100, opacity: 0 }}
+                  initial={{ y: 120, opacity: 0 }}
+                  animate={isInView ? { y: 0, opacity: 1 } : { y: 120, opacity: 0 }}
                   transition={{
-                    duration: 0.8,
-                    delay: index * 0.1 + 0.2,
-                    ease: [0.33, 1, 0.68, 1],
+                    duration: 0.9,
+                    delay: index * 0.12 + 0.2,
+                    ease: [0.16, 1, 0.3, 1],
                   }}
                 >
-                  {line}
+                  {line.accent ? <span className="italic-accent">{line.text}</span> : line.text}
                 </motion.h1>
               </div>
             ))}
