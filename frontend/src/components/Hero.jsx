@@ -15,19 +15,13 @@ const Hero = () => {
 
   return (
     <section className="hero" ref={ref}>
+      <video className="hero-bg-video" autoPlay loop muted playsInline aria-hidden="true">
+        <source src="/hero_mascot.mp4" type="video/mp4" />
+      </video>
       <div className="hero-bg-gradient" />
       
       <div className="hero-container">
         <div className="hero-content">
-          <motion.div
-            className="hero-label"
-            initial={{ opacity: 0, y: 16 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="hero-label-text">Fernace Labs Private Ltd · AI · Web · Strategy</span>
-          </motion.div>
-
           <div className="hero-title-wrapper">
             {textLines.map((line, index) => (
               <div key={index} className="hero-title-line-wrapper">

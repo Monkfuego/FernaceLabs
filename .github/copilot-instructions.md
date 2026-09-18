@@ -55,7 +55,7 @@ python -m pytest backend/tests/test_admin_auth.py::TestLogin::test_login_success
 - Validate user input through Pydantic (`EmailStr` is used for email fields). Persist ISO-8601 UTC timestamps and generated UUIDs for application records.
 - Booking price is a server-side invariant: `BOOKING_FEE_INR` (default `299`) is converted to paise and returned by `/payments/create-order`; ignore any client-provided amount. Payment verification must validate Razorpay signatures before changing a transaction to `paid`, and the update is idempotent.
 - Admin authentication uses bcrypt password hashes and HS256 JWTs. Protected routes depend on `get_current_admin`; preserve 401 behavior for missing, malformed, expired, non-admin, or unknown-user tokens. Startup seeds or repairs the configured admin user only when `JWT_SECRET` is set.
-- Email delivery is best-effort through the Emergent email integration. Preserve logging and response behavior when the email key is absent or delivery fails; persistence and payment state are not dependent on successful notification delivery.
+- Email delivery is best-effort through the Resend HTTP API. Preserve logging and response behavior when `RESEND_API_KEY` is absent or delivery fails; persistence and payment state are not dependent on successful notification delivery.
 
 ## Frontend conventions
 

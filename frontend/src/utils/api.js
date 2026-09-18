@@ -28,6 +28,11 @@ export const getPaymentStatus = async (orderId) => {
   return res.data;
 };
 
+export const requestBlueprintInsight = async (project) => {
+  const res = await axios.post(`${API}/blueprint`, { project });
+  return res.data;
+};
+
 // Dynamically load the Razorpay checkout script
 export const loadRazorpayScript = () => {
   return new Promise((resolve) => {

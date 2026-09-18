@@ -10,7 +10,7 @@ import bcrypt
 import jwt
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import List, Optional
+from typing import Any, List, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
 from fastapi import Depends
@@ -25,10 +25,11 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Email config (Emergent managed Resend)
-EMAIL_BASE_URL = "https://integrations.emergentagent.com"
-EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
+# Email config (Resend HTTP API)
+EMAIL_BASE_URL = "https://api.resend.com"
+EMAIL_KEY = os.environ.get("RESEND_API_KEY", "")
 EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Fernace Labs Private Ltd")
+EMAIL_FROM_ADDRESS = os.environ.get("EMAIL_FROM_ADDRESS", "hello@fernacelabs.com")
 INQUIRY_NOTIFICATION_EMAIL = os.environ.get("INQUIRY_NOTIFICATION_EMAIL", "hello@fernacelabs.com")
 NOTIFY_EMAILS = [e.strip() for e in INQUIRY_NOTIFICATION_EMAIL.split(",") if e.strip()]
 
@@ -144,24 +145,40 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class BlueprintRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project: dict[str, Any]
+
+
+class BlueprintInsight(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    summary: str
+    recommended_focus: List[str]
+    next_step: str
+
+
+class BlueprintResponse(BlueprintInsight):
+    source: str
+
+
 # ==================== EMAIL HELPER ====================
 async def send_email(recipient_email: str, subject: str, html_content: str, reply_to: Optional[str] = None):
     if not EMAIL_KEY:
-        logger.warning("EMERGENT_EMAIL_KEY not set; skipping email send")
+        logger.warning("RESEND_API_KEY not set; skipping email send")
         return None
     payload = {
         "to": [recipient_email],
         "subject": subject,
         "html": html_content,
-        "from_name": EMAIL_FROM_NAME,
+        "from": f"{EMAIL_FROM_NAME} <{EMAIL_FROM_ADDRESS}>",
     }
     if reply_to:
-        payload["contact_email"] = reply_to
+        payload["reply_to"] = [reply_to]
     try:
         async with httpx.AsyncClient(timeout=30) as http_client:
             resp = await http_client.post(
-                f"{EMAIL_BASE_URL}/api/v1/email/send",
-                headers={"X-Email-Key": EMAIL_KEY},
+                f"{EMAIL_BASE_URL}/emails",
+                headers={"Authorization": f"Bearer {EMAIL_KEY}"},
                 json=payload,
             )
         resp.raise_for_status()
@@ -257,6 +274,62 @@ async def get_status_checks():
 
 
 # ==================== INQUIRIES ====================
+def blueprint_fallback(project: dict[str, Any]) -> BlueprintResponse:
+    types = project.get("project", {}).get("types", [])
+    label = " and ".join(str(item).replace("-", " ") for item in types[:2]) or "digital"
+    return BlueprintResponse(
+        source="fallback",
+        summary=f"A considered {label} build focused on a useful first release.",
+        recommended_focus=["Clarify the core user journey", "Ship the smallest meaningful first phase"],
+        next_step="Bring this blueprint to a Fernace conversation and we will turn it into a practical plan.",
+    )
+
+
+@api_router.post("/blueprint", response_model=BlueprintResponse)
+async def generate_blueprint_insight(payload: BlueprintRequest):
+    fallback = blueprint_fallback(payload.project)
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not gemini_key:
+        return fallback
+
+    prompt = (
+        "You are Fernace, a thoughtful digital product studio. Review this project blueprint and "
+        "return ONLY valid JSON with exactly these keys: summary (string), recommended_focus (array "
+        "of at most 4 short strings), next_step (string). Be specific but do not invent facts. "
+        f"Blueprint: {payload.project}"
+    )
+    endpoint = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-2.0-flash:generateContent?key={gemini_key}"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=20) as http_client:
+            response = await http_client.post(
+                endpoint,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "temperature": 0.2,
+                        "responseMimeType": "application/json",
+                    },
+                },
+            )
+        response.raise_for_status()
+        body = response.json()
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = BlueprintInsight.model_validate_json(text)
+        if len(parsed.recommended_focus) > 4:
+            parsed = BlueprintInsight(
+                summary=parsed.summary,
+                recommended_focus=parsed.recommended_focus[:4],
+                next_step=parsed.next_step,
+            )
+        return BlueprintResponse(source="gemini", **parsed.model_dump())
+    except Exception as exc:
+        logger.warning("Blueprint insight unavailable; using fallback: %s", str(exc))
+        return fallback
+
+
 @api_router.post("/inquiries")
 async def create_inquiry(inquiry: InquiryCreate):
     doc = {

@@ -3,6 +3,8 @@ import "@/App.css";
 import "@/premium.css";
 import "@/pricing-demo.css";
 import "@/admin.css";
+import "@/blueprint.css";
+import "@/blueprint-refinements.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from '@/components/ui/sonner';
 
@@ -28,6 +30,7 @@ import PaymentSuccess from '@/pages/PaymentSuccess';
 import PaymentCancel from '@/pages/PaymentCancel';
 import AdminLogin from '@/pages/AdminLogin';
 import AdminDashboard from '@/pages/AdminDashboard';
+import Blueprint from '@/pages/Blueprint';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -42,11 +45,12 @@ function ScrollToTop() {
 function AppContent() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
+  const isBlueprint = pathname === '/blueprint';
 
   return (
     <>
       <ScrollToTop />
-      {!isAdmin && <Header />}
+      {!isAdmin && !isBlueprint && <Header />}
 
       <main>
         <Routes>
@@ -54,6 +58,7 @@ function AppContent() {
           <Route path="/work" element={<Work />} />
           <Route path="/services" element={<Services />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/blueprint" element={<Blueprint />} />
           <Route path="/demo" element={<Demo />} />
           <Route path="/about" element={<About />} />
           <Route path="/blog" element={<Blog />} />
@@ -69,7 +74,7 @@ function AppContent() {
         </Routes>
       </main>
 
-      {!isAdmin && <Footer />}
+      {!isAdmin && !isBlueprint && <Footer />}
       <Toaster />
     </>
   );

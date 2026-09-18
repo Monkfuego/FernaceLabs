@@ -9,11 +9,13 @@ import ClientLogos from '../components/ClientLogos';
 import Newsletter from '../components/Newsletter';
 import CTA from '../components/CTA';
 import FAQ from '../components/FAQ';
+import Blueprint from './Blueprint';
 
 const Home = () => {
   return (
     <div className="page-home">
       <Hero />
+      <Blueprint embedded />
       <ClientLogos />
       <Services />
       <FeaturedWork />
