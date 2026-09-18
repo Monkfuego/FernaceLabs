@@ -37,14 +37,14 @@ const BookingModal = ({ isOpen, onClose, service }) => {
         key: order.key_id,
         amount: order.amount,
         currency: order.currency,
-        name: 'Rexx',
+        name: 'Fernace Labs Private Ltd',
         description: `Book a Call — ${service}`,
         order_id: order.order_id,
         prefill: {
           name: formData.name,
           email: formData.email,
         },
-        theme: { color: '#3b5bff' },
+        theme: { color: '#0f766e' },
         handler: async (response) => {
           try {
             await verifyPayment({

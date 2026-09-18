@@ -10,12 +10,12 @@ const Footer = () => {
       <div className="footer-container">
         <div className="footer-grid">
           <div className="footer-section">
-            <h3 className="footer-logo">REXX</h3>
+            <h3 className="footer-logo">FERNACE</h3>
             <p className="footer-tagline">
               Meaningful technical solutions for forward-thinking businesses.
             </p>
             <div className="footer-social">
-              <a href="mailto:contact@rexx.dev" className="footer-social-link">
+              <a href="mailto:contact@fernacelabs.com" className="footer-social-link">
                 <Mail className="w-5 h-5" />
               </a>
               <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="footer-social-link">
@@ -61,7 +61,7 @@ const Footer = () => {
         </div>
 
         <div className="footer-bottom">
-          <p>&copy; {currentYear} Rexx. All rights reserved.</p>
+          <p>&copy; {currentYear} Fernace Labs Private Ltd. All rights reserved.</p>
           <p className="footer-credit">Designed & Developed by Subro Ghose</p>
         </div>
       </div>

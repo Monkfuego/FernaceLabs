@@ -85,8 +85,8 @@ const Contact = () => {
                   <Mail className="w-5 h-5" />
                   <div>
                     <div className="contact-detail-label">Email</div>
-                    <a href="mailto:contact@rexx.dev" className="contact-detail-value">
-                      contact@rexx.dev
+                    <a href="mailto:contact@fernacelabs.com" className="contact-detail-value">
+                      contact@fernacelabs.com
                     </a>
                   </div>
                 </div>

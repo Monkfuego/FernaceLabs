@@ -37,7 +37,7 @@
   font-weight: 700;
   letter-spacing: -0.04em;
   margin-bottom: var(--spacing-md);
-  background: linear-gradient(135deg, #0a0a0a, #3b5bff);
+  background: linear-gradient(135deg, #0a0a0a, #0f766e);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -93,7 +93,7 @@
 .admin-input:focus {
   outline: none;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(59, 91, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
 }
 
 .admin-login-error {
@@ -108,7 +108,7 @@
 .admin-login-button {
   margin-top: 0.5rem;
   padding: 1rem;
-  background: linear-gradient(135deg, #3b5bff, #a882ff);
+  background: linear-gradient(135deg, #0f766e, #34d399);
   color: white;
   border: none;
   border-radius: var(--radius-md);

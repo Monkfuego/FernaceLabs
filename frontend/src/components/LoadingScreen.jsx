@@ -34,7 +34,7 @@ const LoadingScreen = ({ onLoadingComplete }) => {
             transition={{ duration: 0.5 }}
           >
             <div className="loading-logo">
-              <span className="text-6xl font-bold tracking-tighter">REXX</span>
+              <span className="text-6xl font-bold tracking-tighter">FERNACE</span>
             </div>
             <motion.div
               className="loading-bar-container"

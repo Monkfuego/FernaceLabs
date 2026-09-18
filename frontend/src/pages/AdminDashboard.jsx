@@ -73,7 +73,7 @@ const AdminDashboard = () => {
       <header className="admin-header">
         <div className="admin-header-inner">
           <div className="admin-brand">
-            <span className="admin-brand-logo">REXX</span>
+            <span className="admin-brand-logo">FERNACE</span>
             <span className="admin-brand-tag">Admin</span>
           </div>
           <div className="admin-header-actions">

@@ -32,7 +32,7 @@ const Terms = () => {
 
             <h2>2. Services</h2>
             <p>
-              Rexx provides digital services including but not limited to AI/ML solutions, web development, branding, and digital marketing. The specific scope of services will be defined in individual project agreements.
+              Fernace Labs Private Ltd provides digital services including but not limited to AI/ML solutions, web development, branding, and digital marketing. The specific scope of services will be defined in individual project agreements.
             </p>
 
             <h2>3. Project Agreements</h2>
@@ -59,7 +59,7 @@ const Terms = () => {
 
             <h2>5. Intellectual Property</h2>
             <p>
-              Upon full payment, clients receive ownership of the final deliverables. However, Rexx retains the right to:
+              Upon full payment, clients receive ownership of the final deliverables. However, Fernace Labs Private Ltd retains the right to:
             </p>
             <ul>
               <li>Use the work in portfolio and marketing materials</li>
@@ -74,7 +74,7 @@ const Terms = () => {
 
             <h2>7. Warranties and Limitations</h2>
             <p>
-              Services are provided "as is" without warranties of any kind. Rexx is not liable for indirect, incidental, or consequential damages arising from the use of our services.
+              Services are provided "as is" without warranties of any kind. Fernace Labs Private Ltd is not liable for indirect, incidental, or consequential damages arising from the use of our services.
             </p>
 
             <h2>8. Termination</h2>
@@ -91,7 +91,7 @@ const Terms = () => {
             <p>
               For questions about these Terms of Service, contact us at:
               <br />
-              Email: legal@rexx.dev
+              Email: legal@fernacelabs.com
             </p>
           </motion.div>
         </div>

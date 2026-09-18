@@ -26,7 +26,7 @@ const Header = () => {
     >
       <div className="header-container">
         <Link to="/" className="header-logo">
-          <span className="font-bold text-2xl tracking-tighter">REXX</span>
+          <span className="font-bold text-2xl tracking-tighter">FERNACE</span>
         </Link>
 
         <nav className="header-nav">

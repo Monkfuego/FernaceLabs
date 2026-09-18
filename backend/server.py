@@ -28,8 +28,8 @@ db = client[os.environ['DB_NAME']]
 # Email config (Emergent managed Resend)
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
-EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Rexx")
-INQUIRY_NOTIFICATION_EMAIL = os.environ.get("INQUIRY_NOTIFICATION_EMAIL", "hello@rexx.dev")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Fernace Labs Private Ltd")
+INQUIRY_NOTIFICATION_EMAIL = os.environ.get("INQUIRY_NOTIFICATION_EMAIL", "hello@fernacelabs.com")
 NOTIFY_EMAILS = [e.strip() for e in INQUIRY_NOTIFICATION_EMAIL.split(",") if e.strip()]
 
 # Razorpay config
@@ -185,7 +185,7 @@ def owner_inquiry_html(name, email, service, message, company, budget):
       <tr><td>
         <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; overflow:hidden;">
           <tr><td style="background:#0a0a0a; padding:24px 32px;">
-            <span style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:-1px;">REXX</span>
+            <span style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:-1px;">FERNACE</span>
             <span style="color:#8a8aff; font-size:14px; display:block; margin-top:4px;">New Inquiry Received</span>
           </td></tr>
           <tr><td style="padding:32px;">
@@ -214,7 +214,7 @@ def visitor_confirmation_html(name, service):
       <tr><td>
         <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; overflow:hidden;">
           <tr><td style="background:#0a0a0a; padding:24px 32px;">
-            <span style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:-1px;">REXX</span>
+            <span style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:-1px;">FERNACE</span>
           </td></tr>
           <tr><td style="padding:32px;">
             <p style="color:#0a0a0a; font-size:18px; font-weight:600; margin:0 0 16px;">Thank you, {name}!</p>
@@ -224,7 +224,7 @@ def visitor_confirmation_html(name, service):
             <p style="color:#555; font-size:15px; line-height:1.7; margin:0;">
               In the meantime, feel free to explore my work and demos on the website.
             </p>
-            <p style="color:#0a0a0a; font-size:15px; margin:24px 0 0;">— Rexx (Subro Ghose)</p>
+            <p style="color:#0a0a0a; font-size:15px; margin:24px 0 0;">— Fernace Labs Private Ltd</p>
           </td></tr>
         </table>
       </td></tr>
@@ -235,7 +235,7 @@ def visitor_confirmation_html(name, service):
 # ==================== BASIC ROUTES ====================
 @api_router.get("/")
 async def root():
-    return {"message": "Rexx API is running"}
+    return {"message": "Fernace Labs API is running"}
 
 
 @api_router.post("/status", response_model=StatusCheck)
@@ -281,7 +281,7 @@ async def create_inquiry(inquiry: InquiryCreate):
     )
     await send_email(
         inquiry.email,
-        "We received your inquiry — Rexx",
+        "We received your inquiry — Fernace Labs Private Ltd",
         visitor_confirmation_html(inquiry.name, inquiry.service),
     )
     return {"status": "success", "message": "Inquiry submitted successfully"}
@@ -379,7 +379,7 @@ async def verify_payment(req: VerifyRequest):
         )
         await send_email(
             record['email'],
-            "Your call is booked — Rexx",
+            "Your call is booked — Fernace Labs Private Ltd",
             visitor_confirmation_html(record['name'], record['service']),
         )
 

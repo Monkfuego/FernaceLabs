@@ -82,7 +82,7 @@ const Cookies = () => {
             <p>
               If you have questions about our use of cookies, please contact us at:
               <br />
-              Email: privacy@rexx.dev
+              Email: privacy@fernacelabs.com
             </p>
           </motion.div>
         </div>

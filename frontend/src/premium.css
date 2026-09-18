@@ -4,7 +4,7 @@
 }
 
 .cta-card {
-  background: linear-gradient(135deg, #3b5bff 0%, #a882ff 50%, #ff9f7a 100%);
+  background: linear-gradient(135deg, #0a0a0a 0%, #0f766e 50%, #34d399 100%);
   color: white;
   padding: var(--spacing-2xl);
   border-radius: var(--radius-xl);
@@ -672,7 +672,7 @@
 .contact-form-input:focus {
   outline: none;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
 }
 
 .contact-form-submit {
@@ -916,7 +916,7 @@ button, a, input, select, textarea {
 
 .error-code {
   font-family: var(--font-display);
-  background: linear-gradient(135deg, #3b5bff, #a882ff);
+  background: linear-gradient(135deg, #0f766e, #34d399);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

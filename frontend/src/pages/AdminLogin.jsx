@@ -37,7 +37,7 @@ const AdminLogin = () => {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         data-testid="admin-login-card"
       >
-        <div className="admin-login-logo">REXX</div>
+        <div className="admin-login-logo">FERNACE</div>
         <h1 className="admin-login-title">Admin Access</h1>
         <p className="admin-login-subtitle">Sign in to manage your leads &amp; bookings.</p>
 

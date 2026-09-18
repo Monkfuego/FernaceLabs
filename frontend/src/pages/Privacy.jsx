@@ -76,7 +76,7 @@ const Privacy = () => {
             <p>
               If you have any questions about this Privacy Policy, please contact us at:
               <br />
-              Email: privacy@rexx.dev
+              Email: privacy@fernacelabs.com
             </p>
           </motion.div>
         </div>

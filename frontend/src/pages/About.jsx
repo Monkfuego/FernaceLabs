@@ -39,7 +39,7 @@ const About = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="page-title">About Rexx</h1>
+            <h1 className="page-title">About Fernace Labs Private Ltd</h1>
             <p className="page-description">
               Behind the pseudonym is Subro Ghose (Shubrhajyoti Ghose Biswas), a developer and strategist passionate about creating meaningful digital solutions.
             </p>
@@ -65,7 +65,7 @@ const About = () => {
                   What drives me is the intersection of artificial intelligence and human needs. I believe technology should be accessible, meaningful, and transformative. Whether it's building an AI receptionist that handles customer inquiries 24/7 or creating a beautiful e-commerce platform that drives sales, every project is an opportunity to make a difference.
                 </p>
                 <p>
-                  Operating under the pseudonym "Rexx," I've helped businesses leverage cutting-edge technology to streamline operations, increase revenue, and establish strong online presences. My approach combines technical expertise with strategic thinking to deliver solutions that truly matter.
+                  Fernace Labs Private Ltd helps businesses leverage cutting-edge technology to streamline operations, increase revenue, and establish strong online presences. Our approach combines technical expertise with strategic thinking to deliver solutions that truly matter.
                 </p>
               </div>
             </motion.div>

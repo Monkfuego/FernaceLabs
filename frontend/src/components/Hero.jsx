@@ -19,6 +19,15 @@ const Hero = () => {
       
       <div className="hero-container">
         <div className="hero-content">
+          <motion.div
+            className="hero-label"
+            initial={{ opacity: 0, y: 16 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="hero-label-text">Fernace Labs Private Ltd · AI · Web · Strategy</span>
+          </motion.div>
+
           <div className="hero-title-wrapper">
             {textLines.map((line, index) => (
               <div key={index} className="hero-title-line-wrapper">
@@ -64,19 +73,6 @@ const Hero = () => {
           </motion.div>
         </div>
 
-        <motion.div
-          className="hero-scroll-indicator"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
-        >
-          <motion.div
-            className="hero-scroll-line"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <span>Scroll</span>
-        </motion.div>
       </div>
     </section>
   );

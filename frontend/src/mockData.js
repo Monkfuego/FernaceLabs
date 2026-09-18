@@ -107,21 +107,21 @@ export const testimonials = [
     id: 1,
     name: "Sarah Chen",
     role: "CEO, TechFlow Solutions",
-    content: "Rexx transformed our customer service with an AI receptionist that handles 90% of our calls. The ROI was immediate.",
+    content: "Fernace Labs Private Ltd transformed our customer service with an AI receptionist that handles 90% of our calls. The ROI was immediate.",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
   },
   {
     id: 2,
     name: "Michael Rodriguez",
     role: "Founder, GrowthLab",
-    content: "The e-commerce platform Rexx built for us exceeded all expectations. Our conversion rate increased by 240% in just 3 months.",
+    content: "The e-commerce platform Fernace Labs Private Ltd built for us exceeded all expectations. Our conversion rate increased by 240% in just 3 months.",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Michael"
   },
   {
     id: 3,
     name: "Emma Thompson",
     role: "Marketing Director, Innovate Co",
-    content: "Working with Rexx was seamless. The attention to detail and technical expertise is unmatched. Highly recommended.",
+    content: "Working with Fernace Labs Private Ltd was seamless. The attention to detail and technical expertise is unmatched. Highly recommended.",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Emma"
   }
 ];
@@ -142,7 +142,7 @@ export const blogPosts = [
     date: "2024-03-15",
     readTime: "5 min read",
     image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80",
-    author: "Rexx"
+    author: "Fernace Labs Private Ltd"
   },
   {
     id: 2,
@@ -152,7 +152,7 @@ export const blogPosts = [
     date: "2024-03-10",
     readTime: "7 min read",
     image: "https://images.unsplash.com/photo-1547658719-da2b51169166?w=600&q=80",
-    author: "Rexx"
+    author: "Fernace Labs Private Ltd"
   },
   {
     id: 3,
@@ -162,7 +162,7 @@ export const blogPosts = [
     date: "2024-03-05",
     readTime: "6 min read",
     image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80",
-    author: "Rexx"
+    author: "Fernace Labs Private Ltd"
   },
   {
     id: 4,
@@ -172,7 +172,7 @@ export const blogPosts = [
     date: "2024-02-28",
     readTime: "8 min read",
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80",
-    author: "Rexx"
+    author: "Fernace Labs Private Ltd"
   }
 ];
 
