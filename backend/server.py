@@ -307,7 +307,8 @@ async def generate_blueprint_insight(payload: BlueprintRequest):
             response = await http_client.post(
                 endpoint,
                 json={
-                    "contents": [{"parts": [{"text": prompt}]}],
+                    "contents":
+                       [{"parts": [{"text": prompt}]}],
                     "generationConfig": {
                         "temperature": 0.2,
                         "responseMimeType": "application/json",

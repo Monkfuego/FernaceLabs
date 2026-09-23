@@ -18,6 +18,7 @@ export const OPENING_QUESTIONS = [
     title: 'Which space are you in?',
     description: 'A rough category is perfect.',
     type: 'text',
+    allowNotSure: true,
     placeholder: 'e.g. healthcare, fintech, education',
   },
   {
@@ -220,8 +221,9 @@ export const CLOSING_QUESTIONS = [
   {
     key: 'contact.phone',
     title: 'A phone number for a quick hello?',
-    description: 'Optional — choose not sure if you would rather email.',
+    description: 'Optional — you can leave this blank.',
     type: 'tel',
+    optional: true,
     placeholder: '+91 00000 00000',
   },
 ];

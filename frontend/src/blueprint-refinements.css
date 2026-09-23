@@ -1,6 +1,6 @@
 .blueprint-embedded {
   min-height: auto;
-  padding-bottom: 24px;
+  padding-bottom: 0;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
@@ -110,7 +110,7 @@
 }
 
 .blueprint-main {
-  min-height: 520px;
+  min-height: 460px;
 }
 
 .blueprint-engine {
@@ -187,6 +187,178 @@
   width: 100%;
   margin: 0 auto;
   text-align: center;
+}
+
+.footer {
+  margin-top: 2rem;
+  margin-bottom: 0;
+}
+
+.website-previews-section {
+  padding: 72px 0;
+}
+
+.website-previews-header {
+  margin-bottom: 34px;
+}
+
+.website-previews-kicker {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.website-previews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.website-preview-card {
+  min-width: 0;
+}
+
+.website-preview-card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.website-preview-window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: var(--shadow-soft);
+}
+
+.website-preview-toolbar {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  background: rgba(247, 246, 243, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.website-preview-toolbar span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.22);
+}
+
+.website-preview-toolbar small {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.website-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.website-preview-shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 118, 110, 0.72);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.website-preview-card:hover .website-preview-image {
+  transform: scale(1.04);
+}
+
+.website-preview-card:hover .website-preview-shade {
+  opacity: 1;
+}
+
+.website-preview-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px 0;
+}
+
+.website-preview-meta span {
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.website-preview-meta h3 {
+  margin-top: 5px;
+  font: 700 18px var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.website-preview-meta > svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.page-work,
+.page-services,
+.page-about,
+.page-blog,
+.page-contact,
+.page-pricing,
+.page-demo {
+  padding-top: 76px;
+}
+
+.work-hero,
+.services-hero,
+.about-hero,
+.blog-hero,
+.contact-hero,
+.pricing-hero,
+.demo-hero {
+  padding: 48px 0 42px;
+}
+
+.pricing-hero {
+  padding: 30px 0 24px;
+}
+
+.pricing-section-intro {
+  max-width: 620px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.pricing-section-intro h2 {
+  margin: 8px 0;
+  font: 700 clamp(2rem, 4vw, 3rem) / 1.05 var(--font-display);
+  letter-spacing: -0.06em;
+}
+
+.pricing-section-intro p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
 }
 
 .not-sure-choice {
@@ -457,7 +629,7 @@
   }
 
   .blueprint-main {
-    min-height: 460px;
+    min-height: 430px;
   }
 
   .blueprint-halo {
@@ -466,6 +638,138 @@
   }
 
   .blueprint-embedded {
-    padding-bottom: 12px;
+    padding-bottom: 0;
+  }
+
+  .footer {
+    margin-top: 1.25rem;
+  }
+
+  .page-work,
+  .page-services,
+  .page-about,
+  .page-blog,
+  .page-contact,
+  .page-pricing,
+  .page-demo {
+    padding-top: 68px;
+  }
+
+  .work-hero,
+  .services-hero,
+  .about-hero,
+  .blog-hero,
+  .contact-hero,
+  .pricing-hero,
+  .demo-hero {
+    padding: 34px 0 30px;
+  }
+
+  .pricing-hero {
+    padding: 24px 0 20px;
+  }
+}
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #0a0a0a;
+}
+
+section[aria-label^="Notifications"] {
+  position: fixed !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  pointer-events: none;
+  z-index: 100;
+}
+
+section[aria-label^="Notifications"] [data-sonner-toast] {
+  pointer-events: auto;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.45);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.App {
+  min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+  .container {
+    width: 100%;
+    max-width: none;
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  section {
+    padding: 56px 0;
+  }
+
+  .work-item,
+  .blog-card,
+  .service-detail-card,
+  .about-skill-card,
+  .contact-form-wrapper,
+  .contact-info,
+  .about-cta-card,
+  .services-cta-card,
+  .cta-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .service-detail-card,
+  .about-skill-card,
+  .about-cta-card,
+  .services-cta-card,
+  .contact-form-wrapper {
+    padding: 24px;
+  }
+
+  .work-grid,
+  .services-grid,
+  .blog-grid,
+  .about-grid,
+  .contact-grid {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .work-item-title,
+  .blog-card-title,
+  .service-detail-title {
+    overflow-wrap: anywhere;
+  }
+
+  .website-previews-section {
+    padding: 52px 0;
+  }
+
+  .website-previews-grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
   }
 }

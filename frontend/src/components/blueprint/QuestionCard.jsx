@@ -9,7 +9,12 @@ const QuestionCard = ({ question, value, onChange, onNext, onBack, isFirst, prog
     if (!isMulti) return onChange(next);
     onChange(values.includes(next) ? values.filter((item) => item !== next) : [...values.filter((item) => item !== 'not-sure'), next]);
   };
-  const canContinue = isText ? Boolean(value?.trim()) || values.includes('not-sure') : values.length > 0;
+  const normalizedValue = typeof value === 'string' ? value.trim() : '';
+  const isValidEmail = question.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue);
+  const isValidPhone = question.type !== 'tel' || /^[+()\d\s-]{7,}$/.test(normalizedValue);
+  const canContinue = isText
+    ? (question.optional && !normalizedValue) || (Boolean(normalizedValue) && isValidEmail && isValidPhone) || (question.allowNotSure && values.includes('not-sure'))
+    : values.length > 0;
 
   return (
     <section className="blueprint-question" aria-label={`Question ${progress}`}>
@@ -25,9 +30,11 @@ const QuestionCard = ({ question, value, onChange, onNext, onBack, isFirst, prog
             onChange={(event) => onChange(event.target.value)}
             autoFocus
           />
-          <button type="button" className={`not-sure-choice ${values.includes('not-sure') ? 'selected' : ''}`} onClick={() => toggle('not-sure')} aria-pressed={values.includes('not-sure')}>
-            <span className="not-sure-mark">{values.includes('not-sure') ? '✓' : '?'}</span> I’m not sure — help me decide
-          </button>
+          {question.allowNotSure && (
+            <button type="button" className={`not-sure-choice ${values.includes('not-sure') ? 'selected' : ''}`} onClick={() => toggle('not-sure')} aria-pressed={values.includes('not-sure')}>
+              <span className="not-sure-mark">{values.includes('not-sure') ? '✓' : '?'}</span> I’m not sure — help me decide
+            </button>
+          )}
         </div>
       ) : (
         <div className="blueprint-options">
@@ -39,11 +46,6 @@ const QuestionCard = ({ question, value, onChange, onNext, onBack, isFirst, prog
               </button>
             );
           })}
-          {!question.options.some((item) => item.value === 'not-sure') && (
-            <button type="button" className={`blueprint-option not-sure-option ${values.includes('not-sure') ? 'selected' : ''}`} onClick={() => toggle('not-sure')} aria-pressed={values.includes('not-sure')}>
-              <span>I’m not sure — help me decide</span>{values.includes('not-sure') && <Check size={17} />}
-            </button>
-          )}
         </div>
       )}
       <div className="blueprint-question-actions">

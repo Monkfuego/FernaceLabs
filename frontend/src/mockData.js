@@ -3,23 +3,23 @@
 export const projects = [
   {
     id: 1,
-    title: "AI Receptionist Platform",
-    category: "AI Agents",
-    description: "Intelligent voice AI receptionist that handles customer calls 24/7, schedules appointments, and routes inquiries.",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80",
-    tags: ["AI/ML", "Voice AI", "Automation"],
+    title: "Surgical & Scientific Solutions",
+    category: "Business Website & E-commerce",
+    description: "A business website and e-commerce experience for Surgical & Scientific Solutions, serving customers in Rajasthan, India.",
+    image: "/Surgical_and_scientific_preview.png",
+    tags: ["Business Website", "E-commerce", "Rajasthan, India"],
     year: 2024,
-    link: "#"
+    link: "https://surgical-and-scientific-solutions-r.vercel.app/"
   },
   {
     id: 2,
-    title: "E-commerce Growth Suite",
-    category: "Web Development",
-    description: "Complete online store with AI-powered product recommendations and automated marketing flows.",
-    image: "https://images.unsplash.com/photo-1661956602116-aa6865609028?w=800&q=80",
-    tags: ["E-commerce", "React", "Analytics"],
+    title: "Pierson LLC",
+    category: "Brand Page",
+    description: "A focused brand page for Pierson LLC, based in Pretoria, South Africa.",
+    image: "/pierson_preview.png",
+    tags: ["Brand Page", "Visual Identity", "Pretoria, South Africa"],
     year: 2024,
-    link: "#"
+    link: "https://www.pierson.llc/"
   },
   {
     id: 3,
@@ -239,8 +239,8 @@ export const pricingPlans = [
   {
     id: "web-development",
     service: "Web Development",
-    priceUSD: 50,
-    priceINR: 5000,
+    priceUSD: 350,
+    priceINR: 35000,
     tagline: "High-performance websites & web apps",
     description: "Custom, lightning-fast websites and web applications built with modern frameworks.",
     features: ["Responsive design", "SEO optimized", "Up to 5 pages", "Contact forms", "1 month support"],
@@ -249,8 +249,8 @@ export const pricingPlans = [
   {
     id: "online-presence",
     service: "Online Presence Setup",
-    priceUSD: 70,
-    priceINR: 7000,
+    priceUSD: 250,
+    priceINR: 25000,
     tagline: "Get your business online, fast",
     description: "Complete digital setup — website, social profiles, and basic SEO to launch your business online.",
     features: ["Landing page", "Social media setup", "Google Business profile", "Basic SEO", "Analytics setup"],
@@ -259,8 +259,8 @@ export const pricingPlans = [
   {
     id: "branding",
     service: "Branding",
-    priceUSD: 80,
-    priceINR: 8000,
+    priceUSD: 300,
+    priceINR: 30000,
     tagline: "A brand identity that stands out",
     description: "Complete visual identity systems that capture your essence and resonate with your audience.",
     features: ["Logo design", "Color & typography", "Brand guidelines", "Social media kit", "Business cards"],
@@ -269,8 +269,8 @@ export const pricingPlans = [
   {
     id: "digital-marketing",
     service: "Digital Marketing",
-    priceUSD: 100,
-    priceINR: 10000,
+    priceUSD: 250,
+    priceINR: 25000,
     tagline: "Data-driven growth campaigns",
     description: "Strategic marketing campaigns that increase visibility and drive meaningful engagement.",
     features: ["SEO strategy", "Content plan", "Social campaigns", "Monthly reporting", "Ad management"],
@@ -279,8 +279,8 @@ export const pricingPlans = [
   {
     id: "ai-agents",
     service: "AI Agents",
-    priceUSD: 120,
-    priceINR: 12000,
+    priceUSD: 450,
+    priceINR: 45000,
     tagline: "Intelligent automation for your business",
     description: "Custom AI agents & chatbots that automate tasks, handle inquiries, and scale your operations.",
     features: ["Custom AI chatbot", "Knowledge base training", "Website integration", "Multi-channel support", "Analytics dashboard"],
@@ -289,8 +289,8 @@ export const pricingPlans = [
   {
     id: "crypto-integration",
     service: "Crypto Integration",
-    priceUSD: 150,
-    priceINR: 15000,
+    priceUSD: 550,
+    priceINR: 55000,
     tagline: "Accept crypto payments seamlessly",
     description: "Blockchain solutions and cryptocurrency payment systems for modern digital businesses.",
     features: ["Payment gateway", "Multi-chain support", "Wallet integration", "Smart contracts", "Security audit"],
@@ -299,8 +299,8 @@ export const pricingPlans = [
   {
     id: "voice-agents",
     service: "Voice Agents",
-    priceUSD: 200,
-    priceINR: 20000,
+    priceUSD: 650,
+    priceINR: 65000,
     tagline: "AI voice receptionists that never sleep",
     description: "Intelligent voice AI that handles calls 24/7, schedules appointments, and routes inquiries.",
     features: ["24/7 call handling", "Natural voice AI", "Appointment scheduling", "Call routing", "CRM integration"],

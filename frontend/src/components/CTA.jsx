@@ -38,7 +38,7 @@ const CTA = () => {
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.6, delay: 0.4 }}
             >
-              <Link to="/blueprint" className="cta-button">
+              <Link to="/pricing" className="cta-button">
                 Get Started
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Link>

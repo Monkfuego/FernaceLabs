@@ -3,6 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import { Check, Sparkles } from 'lucide-react';
 import { pricingPlans } from '../mockData';
 import BookingModal from '../components/BookingModal';
+import Blueprint from './Blueprint';
 
 const Pricing = () => {
   const [selectedService, setSelectedService] = useState(null);
@@ -11,23 +12,15 @@ const Pricing = () => {
 
   return (
     <div className="page-pricing">
-      <section className="pricing-hero">
-        <div className="container">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="page-title">Simple, Transparent <span className="italic-accent">Pricing</span></h1>
-            <p className="page-description">
-              Clear starting prices for every service. Book a 30-minute consultation call for just ₹299 to discuss your project in detail.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <Blueprint embedded />
 
-      <section className="pricing-content" ref={ref}>
+      <section className="pricing-content" ref={ref} aria-labelledby="starting-points-title">
         <div className="container">
+          <div className="pricing-section-intro">
+            <span className="result-label">Indicative starting points</span>
+            <h2 id="starting-points-title">Choose a useful first direction.</h2>
+            <p>These ranges are intentionally simple. Final scope depends on your answers, integrations, and the level of support you need.</p>
+          </div>
           <div className="pricing-grid">
             {pricingPlans.map((plan, index) => (
               <motion.div
@@ -48,8 +41,7 @@ const Pricing = () => {
 
                 <div className="pricing-price">
                   <span className="pricing-from">from</span>
-                  <span className="pricing-amount">${plan.priceUSD}</span>
-                  <span className="pricing-inr">/ ₹{plan.priceINR.toLocaleString('en-IN')}</span>
+                  <span className="pricing-amount">₹{plan.priceINR.toLocaleString('en-IN')}</span>
                 </div>
 
                 <p className="pricing-description">{plan.description}</p>
@@ -68,7 +60,7 @@ const Pricing = () => {
                   onClick={() => setSelectedService(plan.service)}
                   data-testid={`pricing-book-${plan.id}`}
                 >
-                  Book a Call — ₹299
+                  Discuss this scope — ₹299
                 </button>
               </motion.div>
             ))}
@@ -81,8 +73,7 @@ const Pricing = () => {
             transition={{ delay: 0.6 }}
           >
             <p>
-              All prices are starting points and scale with project scope. The ₹299 booking fee secures a dedicated
-              consultation call and is credited toward your project if you proceed.
+              The ₹299 consultation reserves a focused 30-minute conversation and is credited toward your project if you proceed.
             </p>
           </motion.div>
         </div>
