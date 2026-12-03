@@ -32,7 +32,7 @@ const Terms = () => {
 
             <h2>2. Services</h2>
             <p>
-              Fernace Labs Private Ltd provides digital services including but not limited to AI/ML solutions, web development, branding, and digital marketing. The specific scope of services will be defined in individual project agreements.
+              Fernace Labs provides digital services including but not limited to AI/ML solutions, web development, branding, and digital marketing. The specific scope of services will be defined in individual project agreements.
             </p>
 
             <h2>3. Project Agreements</h2>

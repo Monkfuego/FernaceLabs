@@ -1,51 +1,59 @@
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from './ui/accordion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Minus } from 'lucide-react';
 import { faqs } from '../mockData';
 
 const FAQ = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
+  const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="faq-section" ref={ref}>
+    <section className="noir-faq-section">
       <div className="container">
-        <motion.div
-          className="section-header"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className="section-title">Frequently Asked Questions</h2>
-          <p className="section-description">
-            Everything you need to know about working together
-          </p>
-        </motion.div>
+        <div className="noir-faq-split">
+          <div className="noir-faq-left">
+            <span className="noir-eyebrow">Questions</span>
+            <h2 className="noir-section-title">
+              Clarity before <span className="noir-serif-accent">kickoff.</span>
+            </h2>
+            <p className="noir-section-lead">
+              Direct answers on timelines, custom architecture, startup setup, and ongoing support.
+            </p>
+          </div>
 
-        <motion.div
-          className="faq-content"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <Accordion type="single" collapsible className="faq-accordion">
-            {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`}>
-                <AccordionTrigger className="faq-question">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="faq-answer">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </motion.div>
+          <div className="noir-faq-list">
+            {faqs.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div key={idx} className={`noir-faq-item ${isOpen ? 'open' : ''}`}>
+                  <button
+                    type="button"
+                    className="noir-faq-trigger"
+                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className="noir-faq-q">{faq.question}</span>
+                    <span className="noir-faq-icon">
+                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <p className="noir-faq-a">{faq.answer}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

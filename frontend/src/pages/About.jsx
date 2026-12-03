@@ -1,137 +1,127 @@
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Code, Brain, Sparkles, Zap } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Brain, Layers, ShieldCheck, Sparkles } from 'lucide-react';
+import CTA from '../components/CTA';
+
+const STUDIO_PILLARS = [
+  {
+    icon: Brain,
+    title: 'AI & Practical Automation',
+    description:
+      'Voice receptionists, WhatsApp/web chatbots, and private knowledge tools built to save real hours every day.',
+  },
+  {
+    icon: Layers,
+    title: 'Web Flagships & Commerce',
+    description:
+      'Luxury brand houses, e-commerce stores, booking platforms, and portfolios crafted for speed and trust.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Enterprise & Market Systems',
+    description:
+      'Custom CRM, GST-ready billing ERP, warehouse stock audit software, and automated trading terminals.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Growth & Non-Tech Launchpad',
+    description:
+      'AI SEO / GEO, performance ad funnels, and complete zero-to-one brand & tech setup for new founders.',
+  },
+];
 
 const About = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-
-  const skills = [
-    {
-      icon: <Brain className="w-6 h-6" />,
-      title: 'AI & Machine Learning',
-      description: 'Building intelligent systems that learn and adapt to solve complex problems.'
-    },
-    {
-      icon: <Code className="w-6 h-6" />,
-      title: 'Full-Stack Development',
-      description: 'Creating robust web applications with modern frameworks and best practices.'
-    },
-    {
-      icon: <Sparkles className="w-6 h-6" />,
-      title: 'Brand & Design',
-      description: 'Crafting memorable brand identities that resonate with target audiences.'
-    },
-    {
-      icon: <Zap className="w-6 h-6" />,
-      title: 'Digital Strategy',
-      description: 'Data-driven approaches to maximize online presence and engagement.'
-    }
-  ];
-
   return (
-    <div className="page-about">
-      <section className="about-hero">
+    <div className="page-about-noir">
+      <section className="about-hero-noir">
         <div className="container">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            className="about-hero-inner-noir"
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="page-title">About Fernace Labs Private Ltd</h1>
-            <p className="page-description">
-              Behind the pseudonym is Subro Ghose (Shubrhajyoti Ghose Biswas), a developer and strategist passionate about creating meaningful digital solutions.
+            <span className="noir-eyebrow">About Fernace Labs</span>
+            <h1 className="contact-editorial-title">
+              Engineering clarity for <span className="italic-accent">ambitious teams.</span>
+            </h1>
+            <p className="contact-editorial-subtitle">
+              Fernace Labs is a software, AI, and digital design studio led by Subro
+              Ghose—partnering with founders and established enterprises across India and globally.
             </p>
           </motion.div>
         </div>
       </section>
 
-      <section className="about-content" ref={ref}>
+      <section className="about-story-noir">
         <div className="container">
-          <div className="about-grid">
-            <motion.div
-              className="about-story"
-              initial={{ opacity: 0, x: -50 }}
-              animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="about-section-title">The Journey</h2>
-              <div className="about-text">
-                <p>
-                  My journey into technology started with a simple question: How can we use innovation to solve real problems? Over the years, I've worked with startups, established businesses, and everything in between.
-                </p>
-                <p>
-                  What drives me is the intersection of artificial intelligence and human needs. I believe technology should be accessible, meaningful, and transformative. Whether it's building an AI receptionist that handles customer inquiries 24/7 or creating a beautiful e-commerce platform that drives sales, every project is an opportunity to make a difference.
-                </p>
-                <p>
-                  Fernace Labs Private Ltd helps businesses leverage cutting-edge technology to streamline operations, increase revenue, and establish strong online presences. Our approach combines technical expertise with strategic thinking to deliver solutions that truly matter.
-                </p>
+          <div className="about-story-grid">
+            <div>
+              <span className="noir-eyebrow">Why We Exist</span>
+              <h2 className="sd-section-title">
+                No jargon. No templates. <span className="noir-serif-accent">Just systems that work.</span>
+              </h2>
+            </div>
+            <div className="about-story-copy">
+              <p>
+                Most agencies either hand you a slow cookie-cutter website or drown you in technical
+                complexity. We built Fernace Labs to bridge the gap: studio-grade visual craft
+                paired with reliable, custom-engineered software.
+              </p>
+              <p>
+                Whether you are a non-technical founder launching your first brand or an established
+                company needing custom ERP, stock audit, AI voice agents, or trading automation, we
+                own the entire journey from concept to launch and handover.
+              </p>
+              <div className="about-story-actions">
+                <Link to="/services" className="noir-btn-primary">
+                  <span>Explore 18 Services</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/pricing" className="noir-btn-ghost">
+                  <span>View India &amp; Global Pricing</span>
+                </Link>
               </div>
-            </motion.div>
-
-            <motion.div
-              className="about-image"
-              initial={{ opacity: 0, x: 50 }}
-              animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
-              transition={{ duration: 0.6 }}
-            >
-              <img
-                src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80"
-                alt="Technology workspace"
-                className="about-main-image"
-              />
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="about-skills">
+      <section className="about-pillars-noir">
         <div className="container">
-          <motion.h2
-            className="about-section-title"
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.6 }}
-          >
-            Core Expertise
-          </motion.h2>
-          <div className="about-skills-grid">
-            {skills.map((skill, index) => (
-              <motion.div
-                key={index}
-                className="about-skill-card"
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <div className="about-skill-icon">{skill.icon}</div>
-                <h3 className="about-skill-title">{skill.title}</h3>
-                <p className="about-skill-description">{skill.description}</p>
-              </motion.div>
-            ))}
+          <div className="sd-section-head">
+            <span className="noir-eyebrow">Core Expertise</span>
+            <h2 className="sd-section-title">
+              Four pillars under <span className="noir-serif-accent">one roof.</span>
+            </h2>
+          </div>
+
+          <div className="about-pillars-grid">
+            {STUDIO_PILLARS.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  className="about-pillar-glass"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                >
+                  <div className="about-pillar-icon">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="about-pillar-title">{item.title}</h3>
+                  <p className="about-pillar-desc">{item.description}</p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="about-cta">
-        <div className="container">
-          <motion.div
-            className="about-cta-card"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="about-cta-title">Let's Work Together</h2>
-            <p className="about-cta-description">
-              Interested in collaborating on your next project? I'd love to hear about your vision and explore how we can bring it to life.
-            </p>
-            <Link to="/contact" className="about-cta-button">
-              Get in Touch
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <CTA />
     </div>
   );
 };

@@ -37,7 +37,7 @@ const BookingModal = ({ isOpen, onClose, service }) => {
         key: order.key_id,
         amount: order.amount,
         currency: order.currency,
-        name: 'Fernace Labs Private Ltd',
+        name: 'Fernace Labs',
         description: `Book a Call — ${service}`,
         order_id: order.order_id,
         prefill: {

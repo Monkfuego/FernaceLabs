@@ -1,27 +1,26 @@
 import React from 'react';
 import Hero from '../components/Hero';
-import Services from '../components/Services';
+import RotatingPrismShowcase from '../components/RotatingPrismShowcase';
+import ParticlePortal from '../components/ParticlePortal';
+import ExpertiseMatrix from '../components/ExpertiseMatrix';
 import WebsitePreviews from '../components/WebsitePreviews';
-import Manifesto from '../components/Manifesto';
-import Stats from '../components/Stats';
 import Testimonials from '../components/Testimonials';
-import ClientLogos from '../components/ClientLogos';
-import Newsletter from '../components/Newsletter';
-import CTA from '../components/CTA';
+import StudioProcess from '../components/StudioProcess';
 import FAQ from '../components/FAQ';
+import CTA from '../components/CTA';
 
 const Home = () => {
   return (
     <div className="page-home">
       <Hero />
-      <ClientLogos />
-      <Services />
+      <RotatingPrismShowcase />
+      <ParticlePortal />
+
+      <ExpertiseMatrix />
       <WebsitePreviews />
-      <Stats />
-      <Manifesto />
       <Testimonials />
+      <StudioProcess />
       <FAQ />
-      <Newsletter />
       <CTA />
     </div>
   );

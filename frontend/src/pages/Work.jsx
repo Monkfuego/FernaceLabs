@@ -1,59 +1,75 @@
-import React, { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { projects } from '../mockData';
-import { Search } from 'lucide-react';
+import { Search, ArrowUpRight } from 'lucide-react';
 
 const Work = () => {
   const [filter, setFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
 
-  const categories = ['All', 'AI Agents', 'Web Development', 'Branding', 'Marketing', 'Crypto'];
+  const categories = [
+    'All',
+    'Business Website & E-commerce',
+    'Brand Page',
+    'AI Agents',
+    'Marketing',
+    'Crypto',
+  ];
 
-  const filteredProjects = projects.filter(project => {
+  const filteredProjects = projects.filter((project) => {
     const matchesFilter = filter === 'All' || project.category === filter;
-    const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         project.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      project.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
   return (
-    <div className="page-work">
-      <section className="work-hero">
+    <div className="page-work-noir">
+      <section className="work-hero-noir">
         <div className="container">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55 }}
           >
-            <h1 className="page-title">Selected Work</h1>
-            <p className="page-description">
-              A showcase of projects spanning AI solutions, web development, branding, and digital innovation.
+            <span className="noir-eyebrow">Selected Archive</span>
+            <h1 className="contact-editorial-title">
+              Work in <span className="italic-accent">production.</span>
+            </h1>
+            <p className="contact-editorial-subtitle">
+              Real flagships, commerce platforms, AI systems, and brand identities shipped for clients
+              worldwide.
             </p>
           </motion.div>
         </div>
       </section>
 
-      <section className="work-filters" ref={ref}>
+      <section className="work-archive-noir">
         <div className="container">
-          <div className="work-controls">
-            <div className="work-search">
-              <Search className="w-5 h-5" />
+          <div className="work-controls-noir">
+            <div className="work-search-noir">
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <label htmlFor="work-search-input" className="sr-only">
+                Search projects
+              </label>
               <input
+                id="work-search-input"
                 type="text"
                 placeholder="Search projects..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="work-search-input"
+                className="work-search-input-noir"
               />
             </div>
-            <div className="work-filter-buttons">
+
+            <div className="noir-filter-strip" style={{ marginBottom: 0 }}>
               {categories.map((category) => (
                 <button
                   key={category}
+                  type="button"
                   onClick={() => setFilter(category)}
-                  className={`work-filter-button ${filter === category ? 'active' : ''}`}
+                  className={`noir-filter-btn ${filter === category ? 'active' : ''}`}
                 >
                   {category}
                 </button>
@@ -61,41 +77,59 @@ const Work = () => {
             </div>
           </div>
 
-          <div className="work-grid">
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                className="work-item"
-                initial={{ opacity: 0, y: 50 }}
-                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <div className="work-item-image-wrapper">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="work-item-image"
-                  />
-                  <div className="work-item-overlay">
-                    <span className="work-item-year">{project.year}</span>
+          <div className="fg-staggered-grid" style={{ marginTop: '3rem' }}>
+            {filteredProjects.map((project, idx) => {
+              const hasLink = project.link && project.link !== '#';
+              const inner = (
+                <div className="fg-item">
+                  <div className="fg-media" style={{ aspectRatio: '16 / 10' }}>
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="fg-img"
+                      loading="lazy"
+                    />
+                    <div className="fg-glass-sheen" aria-hidden="true" />
+                    <span className="fg-pill">{project.year}</span>
+                  </div>
+                  <div className="fg-caption">
+                    <div className="fg-title-line">
+                      <h2 className="fg-title">{project.title}</h2>
+                      {hasLink && <ArrowUpRight className="fg-arrow w-4 h-4" />}
+                    </div>
+                    <p className="fg-sub">{project.description}</p>
+                    <div className="noir-work-tags" style={{ marginTop: '0.5rem' }}>
+                      {project.tags.map((tag) => (
+                        <span key={tag} className="noir-work-tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <div className="work-item-content">
-                  <span className="work-item-category">{project.category}</span>
-                  <h3 className="work-item-title">{project.title}</h3>
-                  <p className="work-item-description">{project.description}</p>
-                  <div className="work-item-tags">
-                    {project.tags.map((tag, idx) => (
-                      <span key={idx} className="work-item-tag">{tag}</span>
-                    ))}
-                  </div>
+              );
+
+              return (
+                <div key={project.id} className={idx % 2 === 1 ? 'fg-stagger-offset' : ''}>
+                  {hasLink ? (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ textDecoration: 'none', color: 'inherit' }}
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    inner
+                  )}
                 </div>
-              </motion.div>
-            ))}
+              );
+            })}
           </div>
 
           {filteredProjects.length === 0 && (
-            <div className="work-empty">
+            <div className="work-empty-noir">
               <p>No projects found matching your criteria.</p>
             </div>
           )}

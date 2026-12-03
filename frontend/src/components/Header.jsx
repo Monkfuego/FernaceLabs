@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -11,25 +11,25 @@ const Header = () => {
     { name: 'Work', path: '/work' },
     { name: 'Services', path: '/services' },
     { name: 'Pricing', path: '/pricing' },
-    { name: 'Demo', path: '/demo' },
     { name: 'About', path: '/about' },
-    { name: 'Blog', path: '/blog' },
     { name: 'Contact', path: '/contact' },
   ];
 
   return (
     <motion.header
       className="header"
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
+      initial={{ y: -64, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="header-container">
         <Link to="/" className="header-logo">
-          <span className="font-bold text-2xl tracking-tighter">FERNACE</span>
+          <span className="header-logo-mark">FL</span>
+          <span className="header-logo-word">FERNACE</span>
+          <span className="header-logo-sub">Software &amp; AI Studio</span>
         </Link>
 
-        <nav className="header-nav">
+        <nav className="header-nav" aria-label="Primary navigation">
           {navItems.map((item) => (
             <Link
               key={item.path}
@@ -41,9 +41,17 @@ const Header = () => {
           ))}
         </nav>
 
+        <div className="header-actions">
+          <Link to="/contact" className="header-cta-pill">
+            Start a Project
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
+
         <button
           className="header-mobile-toggle"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -66,6 +74,14 @@ const Header = () => {
               {item.name}
             </Link>
           ))}
+          <Link
+            to="/contact"
+            className="header-mobile-item"
+            style={{ color: 'var(--color-accent)', fontWeight: 700 }}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Start a Project →
+          </Link>
         </motion.div>
       )}
     </motion.header>

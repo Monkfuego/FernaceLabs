@@ -1,88 +1,150 @@
-import React, { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Check, Sparkles } from 'lucide-react';
-import { pricingPlans } from '../mockData';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Globe2, IndianRupee, Clock } from 'lucide-react';
+import { loadPricingKnowledgeBase } from '../utils/pricingRag';
+import { PILLARS } from '../data/servicesCatalog';
+import RagScopeAssistant from '../components/RagScopeAssistant';
 import BookingModal from '../components/BookingModal';
-import Blueprint from './Blueprint';
 
 const Pricing = () => {
-  const [selectedService, setSelectedService] = useState(null);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const [market, setMarket] = useState('IN');
+  const [activePillar, setActivePillar] = useState(PILLARS[0].id);
+  const [guidelines, setGuidelines] = useState([]);
+  const [bookingService, setBookingService] = useState(null);
+
+  useEffect(() => {
+    loadPricingKnowledgeBase().then(setGuidelines);
+  }, []);
+
+  const currentPillarObj = PILLARS.find((p) => p.id === activePillar);
+  const currentPillarTitle = currentPillarObj
+    ? `${currentPillarObj.titleLead} ${currentPillarObj.titleMuted}`
+    : '';
+
+  const visibleItems =
+    activePillar === 'all'
+      ? guidelines
+      : guidelines.filter((g) => g.pillar.toLowerCase() === currentPillarTitle.toLowerCase());
 
   return (
-    <div className="page-pricing">
-      <Blueprint embedded />
-
-      <section className="pricing-content" ref={ref} aria-labelledby="starting-points-title">
+    <div className="page-pricing-noir">
+      <section className="pricing-hero-noir">
         <div className="container">
-          <div className="pricing-section-intro">
-            <span className="result-label">Indicative starting points</span>
-            <h2 id="starting-points-title">Choose a useful first direction.</h2>
-            <p>These ranges are intentionally simple. Final scope depends on your answers, integrations, and the level of support you need.</p>
-          </div>
-          <div className="pricing-grid">
-            {pricingPlans.map((plan, index) => (
-              <motion.div
-                key={plan.id}
-                className={`pricing-card ${plan.popular ? 'popular' : ''}`}
-                initial={{ opacity: 0, y: 50 }}
-                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                data-testid={`pricing-card-${plan.id}`}
-              >
-                {plan.popular && (
-                  <div className="pricing-badge">
-                    <Sparkles className="w-3.5 h-3.5" /> Most Popular
-                  </div>
-                )}
-                <h3 className="pricing-service">{plan.service}</h3>
-                <p className="pricing-tagline">{plan.tagline}</p>
+          <div className="pricing-hero-top">
+            <div>
+              <span className="noir-eyebrow">Transparent &amp; Flexible Pricing</span>
+              <h1 className="contact-editorial-title cortex-display">
+                Built for Indian &amp; Global teams.
+              </h1>
+              <p className="contact-editorial-subtitle">
+                Switch between India (INR ₹) and Global (USD $) pricing anytime. Pay in clear
+                milestones (40% Kickoff · 30% Staging · 30% Launch) with zero hidden retainers.
+              </p>
+            </div>
 
-                <div className="pricing-price">
-                  <span className="pricing-from">from</span>
-                  <span className="pricing-amount">₹{plan.priceINR.toLocaleString('en-IN')}</span>
+            <div
+              className="market-switcher"
+              role="radiogroup"
+              aria-label="Select pricing region and currency"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={market === 'IN'}
+                className={`market-btn ${market === 'IN' ? 'active' : ''}`}
+                onClick={() => setMarket('IN')}
+              >
+                <IndianRupee className="w-4 h-4" aria-hidden="true" />
+                <span>India (INR ₹)</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={market === 'GLOBAL'}
+                className={`market-btn ${market === 'GLOBAL' ? 'active' : ''}`}
+                onClick={() => setMarket('GLOBAL')}
+              >
+                <Globe2 className="w-4 h-4" aria-hidden="true" />
+                <span>Global (USD $)</span>
+              </button>
+            </div>
+          </div>
+
+          <RagScopeAssistant market={market} />
+        </div>
+      </section>
+
+      <section className="pricing-matrix-noir" aria-label="Service pricing ranges">
+        <div className="container">
+          <div className="pricing-tabs-bar" role="tablist" aria-label="Filter pricing by category">
+            {PILLARS.map((pillar) => (
+              <button
+                key={pillar.id}
+                type="button"
+                role="tab"
+                aria-selected={activePillar === pillar.id}
+                className={`noir-filter-btn ${activePillar === pillar.id ? 'active' : ''}`}
+                onClick={() => setActivePillar(pillar.id)}
+              >
+                {pillar.titleLead} {pillar.titleMuted}
+              </button>
+            ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activePillar === 'all'}
+              className={`noir-filter-btn ${activePillar === 'all' ? 'active' : ''}`}
+              onClick={() => setActivePillar('all')}
+            >
+              View All 18
+            </button>
+          </div>
+
+          <div className="pricing-cards-grid">
+            {visibleItems.map((item) => (
+              <div key={item.slug} className="pricing-glass-card">
+                <div className="pricing-card-head">
+                  <Link to={`/services/${item.slug}`} className="pricing-row-title-link">
+                    <h2 className="pricing-row-title">{item.title}</h2>
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                  <span className="pricing-card-time">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    {item.timeline}
+                  </span>
                 </div>
 
-                <p className="pricing-description">{plan.description}</p>
+                <div className="pricing-card-amount">
+                  {market === 'IN' ? item.inrRange : item.usdRange}
+                </div>
 
-                <ul className="pricing-features">
-                  {plan.features.map((feature, idx) => (
-                    <li key={idx}>
-                      <Check className="w-4 h-4" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                <p className="pricing-row-plain">{item.plainEnglish}</p>
 
-                <button
-                  className="pricing-cta"
-                  onClick={() => setSelectedService(plan.service)}
-                  data-testid={`pricing-book-${plan.id}`}
-                >
-                  Discuss this scope — ₹299
-                </button>
-              </motion.div>
+                <div className="pricing-card-actions">
+                  <Link
+                    to={`/contact?service=${encodeURIComponent(item.title)}`}
+                    className="aistudio-btn-white pricing-card-cta"
+                  >
+                    Scope This
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setBookingService(item.title)}
+                    className="noir-btn-ghost pricing-card-cta"
+                  >
+                    Book Discovery Call
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
-
-          <motion.div
-            className="pricing-note"
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ delay: 0.6 }}
-          >
-            <p>
-              The ₹299 consultation reserves a focused 30-minute conversation and is credited toward your project if you proceed.
-            </p>
-          </motion.div>
         </div>
       </section>
 
       <BookingModal
-        isOpen={!!selectedService}
-        onClose={() => setSelectedService(null)}
-        service={selectedService}
+        isOpen={!!bookingService}
+        onClose={() => setBookingService(null)}
+        service={bookingService}
       />
     </div>
   );

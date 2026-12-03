@@ -63,42 +63,175 @@ export const projects = [
   }
 ];
 
+export const expertisePillars = [
+  {
+    id: "web-flagships",
+    number: "01",
+    title: "Web & Digital Flagships",
+    subtitle: "High-craft web architecture engineered for conversion, speed, and editorial distinction.",
+    items: [
+      {
+        name: "E-Commerce Websites",
+        tag: "Commerce",
+        summary: "Headless storefronts, custom checkout flows, multi-currency payments, and inventory-synced catalogs."
+      },
+      {
+        name: "Dedicated Brand Websites",
+        tag: "Identity",
+        summary: "Flagship digital homes crafted around your typography, motion language, and brand positioning."
+      },
+      {
+        name: "Booking Websites",
+        tag: "Scheduling",
+        summary: "Real-time availability engines, calendar sync, automated reminders, and deposit collection."
+      },
+      {
+        name: "Luxury Websites",
+        tag: "Editorial",
+        summary: "Bespoke, tactile digital experiences with refined pacing, cinema-grade media, and zero template feel."
+      },
+      {
+        name: "Artist & Models Portfolio Pages",
+        tag: "Showcase",
+        summary: "Gallery-first layouts, high-resolution lookbooks, booking inquiries, and press-ready media kits."
+      },
+      {
+        name: "Custom Made Websites",
+        tag: "Full-Stack",
+        summary: "From-scratch React, Next.js, and API-driven web applications built for unique business logic."
+      }
+    ]
+  },
+  {
+    id: "ai-automation",
+    number: "02",
+    title: "AI, Voice & Automation",
+    subtitle: "Production AI systems and connected workflows that eliminate manual bottlenecks.",
+    items: [
+      {
+        name: "AI & ML Solutions",
+        tag: "Intelligence",
+        summary: "Custom LLM pipelines, predictive models, document intelligence, and domain-tuned AI workflows."
+      },
+      {
+        name: "Automation",
+        tag: "Workflows",
+        summary: "End-to-end operational automation across sales, onboarding, reporting, and back-office ops."
+      },
+      {
+        name: "Voice Agents",
+        tag: "Voice AI",
+        summary: "24/7 natural-sounding AI receptionists and outbound callers with live calendar and CRM sync."
+      },
+      {
+        name: "Chatbots",
+        tag: "Conversational",
+        summary: "Knowledge-grounded support and lead-qualification assistants across web, WhatsApp, and social."
+      },
+      {
+        name: "Multi-App Integrations",
+        tag: "APIs & Sync",
+        summary: "Reliable two-way bridges connecting payments, CRMs, ERPs, webhooks, and third-party SaaS."
+      }
+    ]
+  },
+  {
+    id: "enterprise-fintech",
+    number: "03",
+    title: "Enterprise, ERP & Trading Systems",
+    subtitle: "Mission-critical internal software, financial tooling, and real-time market infrastructure.",
+    items: [
+      {
+        name: "CRM Softwares",
+        tag: "Pipeline",
+        summary: "Tailored customer, deal, and follow-up systems built around your exact sales cycle."
+      },
+      {
+        name: "Billing & ERP Softwares",
+        tag: "Operations",
+        summary: "Invoicing, GST/tax compliance, vendor ledgers, and unified resource planning in one place."
+      },
+      {
+        name: "Stock Management & Audit Softwares",
+        tag: "Inventory",
+        summary: "Barcode/SKU tracking, multi-warehouse reconciliation, shrinkage alerts, and audit trails."
+      },
+      {
+        name: "Dedicated Trade Bots & Market Analysis",
+        tag: "Quant & Markets",
+        summary: "Algorithmic execution bots, live market scanners, backtesting engines, and broker API integration."
+      }
+    ]
+  },
+  {
+    id: "growth-launch",
+    number: "04",
+    title: "Growth, Search & Brand Launch",
+    subtitle: "Turn technical foundations into compounding visibility, demand, and market readiness.",
+    items: [
+      {
+        name: "SEO / AI SEO / GEO",
+        tag: "Search & AI",
+        summary: "Technical SEO plus Generative Engine Optimization so your brand ranks in Google, ChatGPT, and Perplexity."
+      },
+      {
+        name: "Ad Campaigns",
+        tag: "Performance",
+        summary: "Conversion-tracked Meta, Google, and B2B acquisition funnels tied directly to revenue metrics."
+      },
+      {
+        name: "Brand Setup & Non-Tech Startup Setup",
+        tag: "Zero-to-One",
+        summary: "Complete launchpad for founders: domain, identity, website, ops stack, payments, and go-to-market."
+      }
+    ]
+  }
+];
+
+export const allExpertiseTags = expertisePillars.flatMap((pillar) =>
+  pillar.items.map((item) => ({
+    label: item.name,
+    pillar: pillar.title,
+    tag: item.tag,
+  }))
+);
+
 export const services = [
   {
     number: "01",
-    title: "AI & ML Solutions",
-    description: "Custom AI agents, machine learning models, and intelligent automation systems that transform your business operations.",
-    features: ["AI Agents & Chatbots", "Predictive Analytics", "Process Automation", "Natural Language Processing"]
+    title: "Web & Digital Flagships",
+    description: "E-commerce stores, luxury & dedicated brand websites, booking engines, artist/model portfolios, and custom-built web apps.",
+    features: ["E-Commerce & Booking Websites", "Luxury & Dedicated Brand Sites", "Artist & Models Portfolios", "Custom Full-Stack Web Apps"]
   },
   {
     number: "02",
-    title: "Web Development",
-    description: "High-performance web applications built with modern frameworks, optimized for speed and user experience.",
-    features: ["React & Next.js Apps", "E-commerce Platforms", "Progressive Web Apps", "API Development"]
+    title: "AI, Voice & Automation",
+    description: "Production AI/ML pipelines, 24/7 voice agents, intelligent chatbots, workflow automation, and multi-app API integrations.",
+    features: ["AI & ML Solutions", "Voice Agents & Chatbots", "Workflow Automation", "Multi-App Integrations"]
   },
   {
     number: "03",
-    title: "Brand Strategy",
-    description: "Complete brand identity systems that capture your essence and resonate with your target audience.",
-    features: ["Visual Identity", "Brand Guidelines", "Logo Design", "Marketing Materials"]
+    title: "Enterprise & ERP Software",
+    description: "Custom CRM platforms, billing & ERP suites, and real-time stock management and audit software built for operational clarity.",
+    features: ["Custom CRM Softwares", "Billing & ERP Softwares", "Stock Management & Audit", "Role-Based Dashboards"]
   },
   {
     number: "04",
-    title: "Digital Marketing",
-    description: "Data-driven marketing strategies that increase your online visibility and drive meaningful engagement.",
-    features: ["SEO Optimization", "Content Strategy", "Social Media", "Analytics & Reporting"]
+    title: "Trade Bots & Market Analysis",
+    description: "Dedicated algorithmic trade bots, live market analysis software, and secure broker/exchange API integrations.",
+    features: ["Dedicated Trade Bots", "Market Analysis Softwares", "Broker & Exchange APIs", "Real-Time Telemetry"]
   },
   {
     number: "05",
-    title: "Crypto Integration",
-    description: "Blockchain solutions and cryptocurrency payment systems for modern digital businesses.",
-    features: ["Payment Gateways", "Smart Contracts", "Web3 Integration", "Multi-chain Support"]
+    title: "SEO, AI SEO, GEO & Ads",
+    description: "Modern search visibility across Google and AI answer engines (GEO), paired with high-ROI performance ad campaigns.",
+    features: ["Technical SEO & AI SEO", "Generative Engine Opt. (GEO)", "Performance Ad Campaigns", "Conversion Tracking"]
   },
   {
     number: "06",
-    title: "Online Presence",
-    description: "Complete digital transformation services to establish and grow your business online.",
-    features: ["Website Development", "Social Media Setup", "SEO & Marketing", "Content Creation"]
+    title: "Brand & Startup Setup",
+    description: "End-to-end brand setup and non-tech startup launchpad — taking founders from idea to a complete, revenue-ready digital business.",
+    features: ["Brand Identity & Guidelines", "Non-Tech Startup Setup", "Domain, Payments & Ops", "Launch Architecture"]
   }
 ];
 
@@ -179,23 +312,23 @@ export const blogPosts = [
 export const manifestoChapters = [
   {
     number: "01",
-    title: "Meaningful Solutions",
-    content: "Technology should solve real problems, not create new ones. Every solution I build starts with understanding the core challenge."
+    title: "Architecture Before Aesthetics",
+    content: "Every website, ERP, or AI system begins with clean system design. We build foundations that handle real traffic, real transactions, and real scale."
   },
   {
     number: "02",
-    title: "Quality Over Speed",
-    content: "Rushing leads to technical debt. I believe in taking the time to build systems that scale and stand the test of time."
+    title: "Zero Template Compromise",
+    content: "Whether it is a luxury brand flagship, a model portfolio, or a custom billing suite, every interface is crafted from first principles — never recycled AI slop."
   },
   {
     number: "03",
-    title: "Human-Centered AI",
-    content: "AI should enhance human capability, not replace it. The best technology serves people and solves their real needs."
+    title: "Practical AI & Automation",
+    content: "Voice agents, chatbots, and trade bots are engineered for measurable reliability, deterministic guardrails, and seamless integration into your existing stack."
   },
   {
     number: "04",
-    title: "Continuous Evolution",
-    content: "The digital landscape never stops changing. I stay ahead by constantly learning, adapting, and pushing boundaries."
+    title: "Built For Founders & Operators",
+    content: "From non-tech startup setups to multi-warehouse stock audits, we translate complex business operations into calm, intuitive software."
   }
 ];
 
@@ -210,28 +343,28 @@ export const clientLogos = [
 
 export const faqs = [
   {
-    question: "What types of projects do you specialize in?",
-    answer: "I specialize in AI/ML solutions (including AI agents and chatbots), web development (React, Next.js, full-stack), branding, digital marketing, crypto integration, and helping businesses establish their online presence."
+    question: "What types of software and websites does Fernace Labs build?",
+    answer: "We engineer everything from e-commerce, luxury, booking, and artist/model portfolio websites to custom CRM, billing ERP, stock audit systems, AI/ML pipelines, voice agents, chatbots, multi-app integrations, and dedicated trade bots."
+  },
+  {
+    question: "Can you set up a brand and tech stack for a non-tech founder?",
+    answer: "Yes. Our Brand & Non-Tech Startup Setup takes you from zero to launch — covering visual identity, flagship website, domain & email, payment gateways, CRM/booking workflows, and initial SEO/GEO."
+  },
+  {
+    question: "What is AI SEO & GEO (Generative Engine Optimization)?",
+    answer: "Beyond traditional Google SEO, GEO structures your site, schema, and authority signals so AI search engines like ChatGPT, Perplexity, and Google AI Overviews cite and recommend your business."
+  },
+  {
+    question: "How do you approach custom ERP, CRM, and Stock Audit software?",
+    answer: "We map your exact billing, inventory, and approval workflows first, then build role-based dashboards with real-time audit logs, barcode/SKU tracking, and automated reporting tailored to your operations."
+  },
+  {
+    question: "Do you build custom trading bots and market analysis tools?",
+    answer: "Yes. We build dedicated trade bots, live market scanners, backtesting engines, and secure broker/exchange API integrations with strict risk controls and real-time telemetry."
   },
   {
     question: "How long does a typical project take?",
-    answer: "Project timelines vary based on complexity. A simple website might take 2-3 weeks, while a custom AI agent or full e-commerce platform could take 6-12 weeks. I provide detailed timelines during our initial consultation."
-  },
-  {
-    question: "Do you work with startups or only established businesses?",
-    answer: "I work with both! I love helping startups bring their vision to life and also enjoy solving complex challenges for established businesses looking to innovate."
-  },
-  {
-    question: "What's your approach to AI agent development?",
-    answer: "I start by understanding your business processes and pain points. Then I design AI solutions that integrate seamlessly with your existing systems, focusing on practical automation that delivers real ROI."
-  },
-  {
-    question: "Can you help with both technical and creative aspects?",
-    answer: "Absolutely! I offer full-service solutions covering everything from branding and design to technical development and marketing strategy."
-  },
-  {
-    question: "What's the investment range for your services?",
-    answer: "Project investments typically range from $5,000 for simple websites to $50,000+ for complex AI systems or full digital transformation projects. Contact me for a detailed quote based on your specific needs."
+    answer: "Focused brand websites and portfolios typically ship in 2–3 weeks. E-commerce, booking platforms, AI agents, and custom ERP/CRM systems range from 4–12 weeks depending on integrations and scope."
   }
 ];
 
