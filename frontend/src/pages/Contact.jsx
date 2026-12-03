@@ -103,6 +103,9 @@ const Contact = () => {
         ? `General (${formData.company})`
         : 'General Inquiry';
 
+    const budgetLabel =
+      BUDGET_OPTIONS.find((b) => b.value === formData.budget)?.label || formData.budget;
+
     try {
       await submitInquiry({
         name: formData.name,
@@ -110,7 +113,7 @@ const Contact = () => {
         service: serviceSummary,
         message: formData.message,
         company: formData.company,
-        budget: formData.budget,
+        budget: budgetLabel,
       });
       toast.success('Brief Received', {
         description: "Thank you. We'll respond within 24 hours with next steps.",

@@ -79,7 +79,7 @@ function AppContent({ lenisRef }) {
       </main>
 
       {!isAdmin && <Footer />}
-      <Toaster />
+      <Toaster theme="dark" position="bottom-right" />
     </>
   );
 }

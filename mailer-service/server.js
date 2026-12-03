@@ -67,17 +67,20 @@ function buildAcknowledgmentHtml({ name, email, company, service, budget, messag
           <td align="center">
             <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#0d1210;border:1px solid rgba(110,231,183,0.22);border-radius:20px;overflow:hidden;">
               <tr>
-                <td style="padding:32px 32px 20px;background:radial-gradient(circle at 80% 0%,rgba(16,185,129,0.25),#0d1210 65%);border-bottom:1px solid rgba(255,255,255,0.08);">
-                  <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#10b981;text-transform:uppercase;">FERNACE LABS</div>
+                <td style="padding:32px 32px 20px;background:radial-gradient(circle at 80% 0%,rgba(6,182,212,0.24),#0b1214 65%);border-bottom:1px solid rgba(255,255,255,0.08);">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                    <img src="https://fernace.tech/fernace-logo.jpg" alt="Fernace Labs" width="32" height="32" style="border-radius:50%;object-fit:cover;border:1px solid rgba(34,211,238,0.4);" />
+                    <span style="font-size:12px;font-weight:700;letter-spacing:2px;color:#22d3ee;text-transform:uppercase;">FERNACE LABS</span>
+                  </div>
                   <h1 style="margin:10px 0 8px;font-size:26px;font-weight:600;color:#ffffff;">We’ve received your project brief.</h1>
                   <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(244,247,245,0.72);">
-                    Hi ${escapeHtml(name)}, thank you for reaching out to Fernace Labs. Our engineering &amp; design team is reviewing your brief and will reply within 24 business hours.
+                    Hi ${escapeHtml(name)}, thank you for reaching out to Fernace Labs. Our team is reviewing your brief and will reply within 24 business hours.
                   </p>
                 </td>
               </tr>
               <tr>
                 <td style="padding:28px 32px;">
-                  <div style="font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#6ee7b7;margin-bottom:14px;">Summary of Your Submission</div>
+                  <div style="font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#22d3ee;margin-bottom:14px;">Summary of Your Submission</div>
                   <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
                     <tr>
                       <td style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:13px;color:rgba(244,247,245,0.58);width:34%;">Name</td>
@@ -97,7 +100,7 @@ function buildAcknowledgmentHtml({ name, email, company, service, budget, messag
                     }
                     <tr>
                       <td style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:13px;color:rgba(244,247,245,0.58);">Selected Services</td>
-                      <td style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;font-weight:600;color:#6ee7b7;">${escapeHtml(service || 'General Inquiry')}</td>
+                      <td style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;font-weight:600;color:#22d3ee;">${escapeHtml(service || 'General Inquiry')}</td>
                     </tr>
                     ${
                       budget
