@@ -1,8 +1,9 @@
 node_modules
 frontend/node_modules
-mailer-service
-backend
-tests
+mailer-service/node_modules
+backend/__pycache__
+backend/venv
 .git
 .env
+*.env
 *.log

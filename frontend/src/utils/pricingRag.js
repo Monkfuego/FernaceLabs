@@ -128,11 +128,7 @@ export async function queryPricingRag(userQuery, market = 'IN') {
     };
   }
 
-  const isLocalhost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const mailerUrl =
-    process.env.REACT_APP_MAILER_URL || (isLocalhost ? 'http://localhost:5001' : '');
+  const mailerUrl = process.env.REACT_APP_MAILER_URL || '';
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);

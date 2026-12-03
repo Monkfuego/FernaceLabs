@@ -1,18 +1,12 @@
 import axios from 'axios';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const isLocalhost =
-  typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-const MAILER_URL =
-  process.env.REACT_APP_MAILER_URL || (isLocalhost ? 'http://localhost:5001' : '');
-export const API = `${BACKEND_URL || ''}/api`;
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
+const MAILER_URL = process.env.REACT_APP_MAILER_URL || '';
+export const API = `${BACKEND_URL}/api`;
 
 export const submitInquiry = async (data) => {
   const tasks = [axios.post(`${MAILER_URL}/api/send-inquiry`, data)];
-  if (BACKEND_URL) {
-    tasks.push(axios.post(`${API}/inquiries`, data).catch(() => null));
-  }
+  tasks.push(axios.post(`${API}/inquiries`, data).catch(() => null));
   const results = await Promise.all(tasks);
   return results[0].data;
 };

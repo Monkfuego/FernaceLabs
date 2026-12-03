@@ -14,11 +14,22 @@ const GUIDELINES_PATH = path.resolve(__dirname, '../frontend/public/pricing-guid
 const NOTIFY_EMAILS =
   process.env.NOTIFY_EMAILS || 'sghosebiswas123@gmail.com,lakogamhac@gmail.com';
 
-function readGuidelinesMarkdown() {
+async function readGuidelinesMarkdown() {
+  if (process.env.FRONTEND_URL) {
+    try {
+      const targetUrl = new URL('/pricing-guidelines.md', process.env.FRONTEND_URL);
+      const res = await fetch(targetUrl);
+      if (res.ok) {
+        return await res.text();
+      }
+    } catch (err) {
+      console.warn('Could not fetch pricing-guidelines.md from FRONTEND_URL:', err.message);
+    }
+  }
   try {
     return fs.readFileSync(GUIDELINES_PATH, 'utf8');
   } catch (err) {
-    console.error('Could not read pricing-guidelines.md:', err.message);
+    console.error('Could not read local pricing-guidelines.md:', err.message);
     return '';
   }
 }
@@ -128,7 +139,7 @@ app.post('/api/rag-scope', async (req, res) => {
     return res.json({ fallback: true, reason: 'GEMINI_API_KEY not configured' });
   }
 
-  const guidelines = readGuidelinesMarkdown();
+  const guidelines = await readGuidelinesMarkdown();
   const prompt = `
 You are the Fernace Labs Scoping Assistant helping a non-technical customer.
 If the customer message is just a greeting (e.g. "hi", "hello") or does NOT describe a specific business/software/website goal, return:
@@ -255,6 +266,10 @@ app.post('/api/send-inquiry', async (req, res) => {
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'fernace-mailer-service' }));
 
-app.listen(PORT, () => {
-  console.log(`Fernace mailer-service listening on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Fernace mailer-service listening on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

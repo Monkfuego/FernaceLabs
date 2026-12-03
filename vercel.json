@@ -1,16 +1,51 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install && npm --prefix frontend install",
-  "buildCommand": "npm --prefix frontend run build",
-  "outputDirectory": "frontend/build",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi"
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "create-react-app"
+    },
+    "mailer-service": {
+      "root": "mailer-service",
+      "framework": "express",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "frontend",
+          "format": "url",
+          "env": "FRONTEND_URL"
+        }
+      ]
+    }
+  },
   "rewrites": [
     {
+      "source": "/api/rag-scope",
+      "destination": {
+        "service": "mailer-service"
+      }
+    },
+    {
+      "source": "/api/send-inquiry",
+      "destination": {
+        "service": "mailer-service"
+      }
+    },
+    {
       "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "destination": {
+        "service": "backend"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": {
+        "service": "frontend"
+      }
     }
   ]
 }
