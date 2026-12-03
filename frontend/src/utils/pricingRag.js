@@ -1,6 +1,4 @@
-// Client-side Markdown RAG Engine for /pricing-guidelines.md
-// Fetches & chunks the live Markdown guideline file so updating pricing-guidelines.md
-// immediately updates the AI Scoping & Pricing Agent.
+// Client-side + Gemini Markdown RAG Engine for /pricing-guidelines.md
 
 let cachedChunks = null;
 
@@ -27,7 +25,6 @@ export function parsePricingMarkdown(markdownText) {
       timeline: meta.timeline || '2 – 6 Weeks',
       plainEnglish: meta.plain_english || '',
       keywords: (meta.keywords || '').toLowerCase(),
-      searchableText: `${title} ${meta.pillar || ''} ${meta.plain_english || ''} ${meta.keywords || ''}`.toLowerCase(),
     };
   });
 }
@@ -46,6 +43,21 @@ export async function loadPricingKnowledgeBase() {
   }
 }
 
+const GREETINGS = new Set([
+  'hi',
+  'hello',
+  'hey',
+  'hii',
+  'hola',
+  'namaste',
+  'yo',
+  'sup',
+  'good morning',
+  'good afternoon',
+  'good evening',
+  'test',
+]);
+
 const SYNONYM_MAP = {
   shop: ['ecommerce', 'store', 'sell', 'online', 'products', 'd2c', 'clothing'],
   store: ['ecommerce', 'shop', 'sell', 'retail', 'catalog'],
@@ -53,7 +65,7 @@ const SYNONYM_MAP = {
   clinic: ['booking', 'appointment', 'voice', 'crm', 'patient'],
   call: ['voice', 'phone', 'receptionist', 'inbound', 'outbound'],
   phone: ['voice', 'call', 'receptionist'],
-  whatsapp: ['chatbot', 'automation', 'integration', 'bot'],
+  whatsapp: ['chatbot', 'automation', 'integration'],
   invoice: ['billing', 'erp', 'gst', 'accounting'],
   gst: ['billing', 'erp', 'invoice', 'ecommerce'],
   warehouse: ['stock', 'inventory', 'audit', 'barcode'],
@@ -73,7 +85,7 @@ function expandQueryTokens(query) {
     .toLowerCase()
     .replace(/[^a-z0-9\s/-]/g, ' ')
     .split(/\s+/)
-    .filter((t) => t.length > 1);
+    .filter((t) => t.length > 2);
 
   const expanded = new Set(rawTokens);
   for (const token of rawTokens) {
@@ -104,22 +116,36 @@ function suggestBudgetBucket(minUsd, maxUsd) {
 }
 
 export async function queryPricingRag(userQuery, market = 'IN') {
-  if (!userQuery.trim()) return null;
+  const clean = (userQuery || '').trim();
+  if (!clean) return null;
 
-  const mailerUrl = process.env.REACT_APP_MAILER_URL || 'http://localhost:5001';
+  const lower = clean.toLowerCase().replace(/[!?.]/g, '').trim();
+  if (GREETINGS.has(lower) || clean.length < 4) {
+    return {
+      needsClarification: true,
+      reply:
+        'Hi! Tell me a little about your business and what you want to achieve—for example, selling products online, automating appointment bookings, building a billing/inventory system, or launching a new brand from scratch.',
+    };
+  }
+
+  const isLocalhost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const mailerUrl =
+    process.env.REACT_APP_MAILER_URL || (isLocalhost ? 'http://localhost:5001' : '');
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(`${mailerUrl}/api/rag-scope`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: userQuery, market }),
+      body: JSON.stringify({ query: clean, market }),
       signal: controller.signal,
     });
     clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
-      if (!data.fallback && data.matches && data.matches.length > 0) {
+      if (!data.fallback && (data.needsClarification || (data.matches && data.matches.length > 0))) {
         return data;
       }
     }
@@ -130,7 +156,14 @@ export async function queryPricingRag(userQuery, market = 'IN') {
   const chunks = await loadPricingKnowledgeBase();
   if (!chunks.length) return null;
 
-  const tokens = expandQueryTokens(userQuery);
+  const tokens = expandQueryTokens(clean);
+  if (tokens.length === 0) {
+    return {
+      needsClarification: true,
+      reply:
+        'Could you share a bit more detail? Mention what kind of website, app, automation, or software you need so I can give an accurate recommendation.',
+    };
+  }
 
   const scored = chunks
     .map((chunk) => {
@@ -142,51 +175,44 @@ export async function queryPricingRag(userQuery, market = 'IN') {
       }
       return { ...chunk, score };
     })
-    .filter((c) => c.score > 0)
+    .filter((c) => c.score >= 3)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+    .slice(0, 2);
 
-  const matches = scored.length > 0 ? scored : [chunks[17], chunks[1]]; // fallback to Startup Setup + Brand Site
+  if (scored.length === 0) {
+    return {
+      needsClarification: true,
+      reply:
+        'I didn’t catch a specific service from that message. Try mentioning your goal—like “online store”, “clinic booking + AI phone receptionist”, “GST billing & stock audit”, or “brand setup from scratch”.',
+    };
+  }
 
-  let totalMinInr = 0;
-  let totalMaxInr = 0;
-  let totalMinUsd = 0;
-  let totalMaxUsd = 0;
-
-  matches.forEach((m, idx) => {
-    const [minInr, maxInr] = parseMinMax(m.inrRange);
-    const [minUsd, maxUsd] = parseMinMax(m.usdRange);
-    // Bundle discount of 15% on secondary paired services
-    const factor = idx === 0 ? 1 : 0.85;
-    totalMinInr += Math.round((minInr * factor) / 1000) * 1000;
-    totalMaxInr += Math.round((maxInr * factor) / 1000) * 1000;
-    totalMinUsd += Math.round((minUsd * factor) / 50) * 50;
-    totalMaxUsd += Math.round((maxUsd * factor) / 50) * 50;
-  });
+  const primary = scored[0];
+  const [minInr, maxInr] = parseMinMax(primary.inrRange);
+  const [minUsd, maxUsd] = parseMinMax(primary.usdRange);
 
   const formattedRange =
     market === 'IN'
-      ? `₹${totalMinInr.toLocaleString('en-IN')} – ₹${totalMaxInr.toLocaleString('en-IN')}`
-      : `$${totalMinUsd.toLocaleString('en-US')} – $${totalMaxUsd.toLocaleString('en-US')}`;
+      ? `₹${minInr.toLocaleString('en-IN')} – ₹${maxInr.toLocaleString('en-IN')}`
+      : `$${minUsd.toLocaleString('en-US')} – $${maxUsd.toLocaleString('en-US')}`;
 
-  const primary = matches[0];
-  const serviceNames = matches.map((m) => m.title);
-
+  const serviceNames = scored.map((m) => m.title);
   const generatedBrief = [
-    `Goal: ${userQuery.trim()}`,
-    `Recommended Stack: ${serviceNames.join(' + ')}`,
+    `Goal: ${clean}`,
+    `Recommended Setup: ${serviceNames.join(' + ')}`,
     `Estimated ${market === 'IN' ? 'India (INR)' : 'Global (USD)'} Range: ${formattedRange}`,
     `Expected Timeline: ${primary.timeline}`,
   ].join('\n');
 
   return {
-    matches,
+    needsClarification: false,
+    matches: scored,
     formattedRange,
     timeline: primary.timeline,
     market,
     prefill: {
       services: serviceNames,
-      budget: suggestBudgetBucket(totalMinUsd, totalMaxUsd),
+      budget: suggestBudgetBucket(minUsd, maxUsd),
       message: generatedBrief,
     },
   };

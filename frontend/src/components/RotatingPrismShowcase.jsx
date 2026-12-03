@@ -31,7 +31,7 @@ const RotatingPrismShowcase = () => {
     if (paused) return undefined;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
-    }, 2600);
+    }, 1900);
     return () => clearInterval(timer);
   }, [paused, total]);
 
@@ -65,14 +65,22 @@ const RotatingPrismShowcase = () => {
           <div className="aistudio-poster-carousel">
             {SERVICES_CATALOG.map((service, idx) => {
               const rel = getRelativeOffset(idx);
-              if (Math.abs(rel) > 1) return null;
+              const maxRange = isMobile ? 1 : 2;
+              if (Math.abs(rel) > maxRange) return null;
 
-              const sideX = isMobile ? 120 : 270;
-              const slotMap = {
-                0: { x: 0, z: 0, rotateY: 0, scale: 1, zIndex: 5 },
-                1: { x: sideX, z: -160, rotateY: -30, scale: 0.84, zIndex: 3 },
-                '-1': { x: -sideX, z: -160, rotateY: 30, scale: 0.84, zIndex: 3 },
-              };
+              const slotMap = isMobile
+                ? {
+                    0: { x: 0, z: 0, rotateY: 0, scale: 1, zIndex: 5 },
+                    1: { x: 118, z: -150, rotateY: -28, scale: 0.84, zIndex: 3 },
+                    '-1': { x: -118, z: -150, rotateY: 28, scale: 0.84, zIndex: 3 },
+                  }
+                : {
+                    0: { x: 0, z: 0, rotateY: 0, scale: 1, zIndex: 5 },
+                    1: { x: 245, z: -130, rotateY: -24, scale: 0.88, zIndex: 4 },
+                    '-1': { x: -245, z: -130, rotateY: 24, scale: 0.88, zIndex: 4 },
+                    2: { x: 455, z: -260, rotateY: -38, scale: 0.76, zIndex: 2 },
+                    '-2': { x: -455, z: -260, rotateY: 38, scale: 0.76, zIndex: 2 },
+                  };
               const target = slotMap[String(rel)];
               const theme = THEMES[idx % THEMES.length];
 

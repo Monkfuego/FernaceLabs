@@ -24,9 +24,8 @@ const Header = () => {
     >
       <div className="header-container">
         <Link to="/" className="header-logo">
-          <span className="header-logo-mark">FL</span>
-          <span className="header-logo-word">FERNACE</span>
-          <span className="header-logo-sub">Software &amp; AI Studio</span>
+          <img src="/fernace-logo.jpg" alt="Fernace Labs" className="header-logo-circle" />
+          <span className="header-logo-sub">Fernace Labs</span>
         </Link>
 
         <nav className="header-nav" aria-label="Primary navigation">

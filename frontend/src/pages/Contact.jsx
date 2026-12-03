@@ -79,7 +79,7 @@ const Contact = () => {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('contact@fernacelabs.com');
+    navigator.clipboard.writeText('info@fernace.tech');
     setCopied(true);
     toast.success('Email copied to clipboard');
     setTimeout(() => setCopied(false), 2000);
@@ -163,8 +163,8 @@ const Contact = () => {
             >
               <div className="contact-channel-card">
                 <span className="contact-card-label">Direct Studio Line</span>
-                <a href="mailto:contact@fernacelabs.com" className="contact-email-display">
-                  contact@fernacelabs.com
+                <a href="mailto:info@fernace.tech" className="contact-email-display">
+                  info@fernace.tech
                 </a>
                 <button type="button" onClick={handleCopyEmail} className="contact-copy-btn">
                   {copied ? (
@@ -198,8 +198,16 @@ const Contact = () => {
                   <div className="contact-meta-row">
                     <Mail className="w-4 h-4" />
                     <div>
-                      <span className="contact-meta-title">Studio</span>
-                      <span className="contact-meta-val">Fernace Labs</span>
+                      <span className="contact-meta-title">Phone &amp; WhatsApp</span>
+                      <a
+                        href="https://wa.me/917877306409"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="contact-meta-val"
+                        style={{ textDecoration: 'none' }}
+                      >
+                        +91 7877306409
+                      </a>
                     </div>
                   </div>
                 </div>

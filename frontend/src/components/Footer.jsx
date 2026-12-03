@@ -17,7 +17,7 @@ const Footer = () => {
             </p>
             <div className="footer-social">
               <a
-                href="mailto:contact@fernacelabs.com"
+                href="mailto:info@fernace.tech"
                 className="footer-social-link"
                 aria-label="Email Fernace Labs"
               >

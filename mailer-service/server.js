@@ -28,7 +28,7 @@ function createTransporter() {
     return null;
   }
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host: process.env.SMTP_HOST || 'smtp.titan.email',
     port: Number(process.env.SMTP_PORT || 465),
     secure: String(process.env.SMTP_SECURE || 'true') === 'true',
     auth: {
@@ -105,7 +105,7 @@ function buildAcknowledgmentHtml({ name, email, company, service, budget, messag
               </tr>
               <tr>
                 <td style="padding:18px 32px 28px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:rgba(244,247,245,0.5);">
-                  Fernace Labs · Software, AI &amp; Digital Studio · contact@fernacelabs.com
+                  Fernace Labs · Software, AI &amp; Digital Studio · info@fernace.tech
                 </td>
               </tr>
             </table>
@@ -131,7 +131,10 @@ app.post('/api/rag-scope', async (req, res) => {
   const guidelines = readGuidelinesMarkdown();
   const prompt = `
 You are the Fernace Labs Scoping Assistant helping a non-technical customer.
-Use ONLY the official pricing guidelines below to recommend 1 to 3 exact services from the guidelines.
+If the customer message is just a greeting (e.g. "hi", "hello") or does NOT describe a specific business/software/website goal, return:
+{ "needsClarification": true, "reply": "friendly 1-2 sentence question asking what they want to build" }
+
+Otherwise, use ONLY the official pricing guidelines below to recommend 1 to 2 best-fit services (keep it realistic, do not over-bundle).
 
 OFFICIAL GUIDELINES:
 ${guidelines}
@@ -142,6 +145,7 @@ PREFERRED MARKET: ${market === 'IN' ? 'India (INR)' : 'Global (USD)'}
 
 Return valid JSON matching this exact shape:
 {
+  "needsClarification": false,
   "matches": [
     {
       "title": "Exact service title from ### heading in guidelines",
@@ -152,8 +156,8 @@ Return valid JSON matching this exact shape:
       "plainEnglish": "friendly 1-2 sentence explanation for a non-technical client"
     }
   ],
-  "formattedRange": "combined estimated range in ${market === 'IN' ? 'INR (₹)' : 'USD ($)'}",
-  "timeline": "combined realistic timeline",
+  "formattedRange": "realistic estimated range in ${market === 'IN' ? 'INR (₹)' : 'USD ($)'}",
+  "timeline": "realistic timeline",
   "budgetBucket": "one of: 2k-5k, 5k-15k, 15k-35k, 35k+, flexible",
   "generatedBrief": "clean 3-4 line project brief ready to auto-fill the contact form"
 }`;
@@ -182,8 +186,17 @@ Return valid JSON matching this exact shape:
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
     const parsed = JSON.parse(rawText);
 
+    if (parsed.needsClarification) {
+      return res.json({
+        source: 'gemini-rag',
+        needsClarification: true,
+        reply: parsed.reply,
+      });
+    }
+
     return res.json({
       source: 'gemini-rag',
+      needsClarification: false,
       matches: parsed.matches || [],
       formattedRange: parsed.formattedRange || '',
       timeline: parsed.timeline || '3 – 6 Weeks',

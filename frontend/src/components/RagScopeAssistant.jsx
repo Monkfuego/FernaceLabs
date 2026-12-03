@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Loader2, CheckCircle2, MessageCircle } from 'lucide-react';
 import { queryPricingRag } from '../utils/pricingRag';
 
 const PLAIN_EXAMPLES = [
-  'I run a store and want to sell online with WhatsApp updates & GST billing',
+  'I run a store and want to sell online with WhatsApp updates',
   'I need an appointment booking website with a 24/7 AI phone receptionist',
   'I am a non-tech founder starting from scratch and need brand + website',
   'I need stock & warehouse audit software with barcode scanning',
@@ -31,7 +31,7 @@ const RagScopeAssistant = ({ market = 'IN', onApplyPrefill, compact = false }) =
   };
 
   const handleUseScope = () => {
-    if (!result) return;
+    if (!result || result.needsClarification) return;
     if (onApplyPrefill) {
       onApplyPrefill(result.prefill);
     } else {
@@ -40,18 +40,18 @@ const RagScopeAssistant = ({ market = 'IN', onApplyPrefill, compact = false }) =
   };
 
   return (
-    <div className={`rag-assistant ${compact ? 'compact' : ''}`} role="region" aria-label="AI Project Scope and Pricing Assistant">
+    <div
+      className={`rag-assistant ${compact ? 'compact' : ''}`}
+      role="region"
+      aria-label="Project Scope and Pricing Assistant"
+    >
       <div className="rag-header">
-        <div className="rag-title-row">
-          <Sparkles className="w-4 h-4 rag-icon" aria-hidden="true" />
-          <span className="rag-eyebrow">Smart Scope &amp; Pricing Guide</span>
-        </div>
         <h3 className="rag-heading">
           Not sure about tech terms? <span className="noir-serif-accent">Describe your goal in plain English.</span>
         </h3>
         <p className="rag-sub">
-          Our assistant reads our live pricing guidelines and recommends the simplest setup with an
-          honest {market === 'IN' ? 'INR (₹)' : 'Global (USD)'} estimate—then auto-fills your inquiry.
+          Tell us what your business needs in your own words. We’ll suggest the right setup with an
+          honest {market === 'IN' ? 'INR (₹)' : 'Global (USD)'} range—and fill your inquiry for you.
         </p>
       </div>
 
@@ -89,7 +89,14 @@ const RagScopeAssistant = ({ market = 'IN', onApplyPrefill, compact = false }) =
       </div>
 
       <div aria-live="polite">
-        {result && (
+        {result && result.needsClarification && (
+          <div className="rag-clarify-box">
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <p>{result.reply}</p>
+          </div>
+        )}
+
+        {result && !result.needsClarification && (
           <div className="rag-result">
             <div className="rag-result-top">
               <div>

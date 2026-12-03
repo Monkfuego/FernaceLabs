@@ -13,7 +13,6 @@ import { Toaster } from '@/components/ui/sonner';
 // Components
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import ScrollProgress from '@/components/ScrollProgress';
 
 // Pages
 import Home from '@/pages/Home';
@@ -55,7 +54,6 @@ function AppContent({ lenisRef }) {
   return (
     <>
       <ScrollToTop lenisRef={lenisRef} />
-      {!isAdmin && <ScrollProgress />}
       {!isAdmin && <Header />}
 
       <main>
