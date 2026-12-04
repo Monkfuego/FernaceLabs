@@ -13,6 +13,7 @@ import { Toaster } from '@/components/ui/sonner';
 // Components
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import BackToTop from '@/components/BackToTop';
 
 // Pages
 import Home from '@/pages/Home';
@@ -79,6 +80,7 @@ function AppContent({ lenisRef }) {
       </main>
 
       {!isAdmin && <Footer />}
+      <BackToTop lenisRef={lenisRef} />
       <Toaster theme="dark" position="bottom-right" />
     </>
   );
