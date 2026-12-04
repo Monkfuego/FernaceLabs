@@ -8,7 +8,8 @@ import { allExpertiseTags } from '../mockData';
 import RagScopeAssistant from '../components/RagScopeAssistant';
 
 const BUDGET_OPTIONS = [
-  { value: '2k-5k', label: '₹30k–₹1.5L / $1k–$5k' },
+  { value: '20k-50k', label: '₹20k–₹50k / $600–$1.5k' },
+  { value: '2k-5k', label: '₹50k–₹1.5L / $1.5k–$5k' },
   { value: '5k-15k', label: '₹1.5L–₹4L / $5k–$15k' },
   { value: '15k-35k', label: '₹4L–₹10L / $15k–$35k' },
   { value: '35k+', label: '₹10L+ / $35k+' },

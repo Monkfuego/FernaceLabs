@@ -63,7 +63,7 @@ Return valid JSON matching this exact shape:
   ],
   "formattedRange": "realistic estimated range in ${market === 'IN' ? 'INR (₹)' : 'USD ($)'}",
   "timeline": "realistic timeline",
-  "budgetBucket": "one of: 2k-5k, 5k-15k, 15k-35k, 35k+, flexible",
+  "budgetBucket": "one of: 20k-50k, 2k-5k, 5k-15k, 15k-35k, 35k+, flexible",
   "generatedBrief": "clean 3-4 line project brief ready to auto-fill the contact form"
 }`;
 

@@ -3,30 +3,54 @@
 let cachedChunks = null;
 
 export function parsePricingMarkdown(markdownText) {
-  const sections = markdownText.split(/\n###\s+/).slice(1);
-  return sections.map((section) => {
-    const lines = section.split('\n');
-    const title = (lines[0] || '').trim();
-    const meta = {};
+  const parseSections = (delimiter) =>
+    markdownText
+      .split(delimiter)
+      .slice(1)
+      .map((section) => {
+        const lines = section.split('\n');
+        const rawTitle = (lines[0] || '').trim();
+        const title = rawTitle.replace(/^[A-Z]\d+\.\s*/, '');
+        const meta = {};
+        let description = '';
+        let inlineKeywords = '';
 
-    for (const line of lines.slice(1)) {
-      const match = line.match(/^-\s+([a-z_]+):\s*(.+)$/i);
-      if (match) {
-        meta[match[1].trim()] = match[2].trim();
-      }
-    }
+        for (const line of lines.slice(1)) {
+          const metaMatch = line.match(/^-\s+([a-z_]+):\s*(.+)$/i);
+          if (metaMatch) {
+            meta[metaMatch[1].trim().toLowerCase()] = metaMatch[2].trim();
+            continue;
+          }
+          const descMatch = line.match(/^\*\*Description:\*\*\s*(.+)$/i);
+          if (descMatch) {
+            description = descMatch[1].trim();
+            continue;
+          }
+          const kwMatch = line.match(/^\*\*Keywords:\*\*\s*(.+)$/i);
+          if (kwMatch) {
+            inlineKeywords = kwMatch[1].trim();
+          }
+        }
 
-    return {
-      title,
-      slug: meta.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      pillar: meta.pillar || 'General',
-      inrRange: meta.inr_range || 'Custom Quote',
-      usdRange: meta.usd_range || 'Custom Quote',
-      timeline: meta.timeline || '2 – 6 Weeks',
-      plainEnglish: meta.plain_english || '',
-      keywords: (meta.keywords || '').toLowerCase(),
-    };
-  });
+        if (!meta.slug || (!meta.inr_range && !meta.usd_range)) {
+          return null;
+        }
+
+        return {
+          title,
+          slug: meta.slug,
+          pillar: meta.pillar || 'General',
+          inrRange: meta.inr_range || 'Custom Quote',
+          usdRange: meta.usd_range || 'Custom Quote',
+          timeline: meta.timeline || '2 – 6 Weeks',
+          plainEnglish: meta.plain_english || description,
+          keywords: (meta.keywords || inlineKeywords).toLowerCase(),
+        };
+      })
+      .filter(Boolean);
+
+  const h2Services = parseSections(/\n##\s+/);
+  return h2Services.length > 0 ? h2Services : parseSections(/\n###\s+/);
 }
 
 export async function loadPricingKnowledgeBase() {
@@ -81,11 +105,12 @@ const SYNONYM_MAP = {
 };
 
 function expandQueryTokens(query) {
+  const shortAcronyms = new Set(['ai', 'ml', 'ui', 'ux', 'qa', 'bi']);
   const rawTokens = query
     .toLowerCase()
     .replace(/[^a-z0-9\s/-]/g, ' ')
     .split(/\s+/)
-    .filter((t) => t.length > 2);
+    .filter((t) => t.length > 2 || shortAcronyms.has(t));
 
   const expanded = new Set(rawTokens);
   for (const token of rawTokens) {
@@ -109,9 +134,10 @@ function parseMinMax(rangeStr) {
 function suggestBudgetBucket(minUsd, maxUsd) {
   const mid = (minUsd + maxUsd) / 2;
   if (mid <= 0) return 'flexible';
-  if (mid < 3500) return '2k-5k';
-  if (mid < 12000) return '5k-15k';
-  if (mid < 30000) return '15k-35k';
+  if (mid < 1500) return '20k-50k';
+  if (mid < 5000) return '2k-5k';
+  if (mid < 15000) return '5k-15k';
+  if (mid < 35000) return '15k-35k';
   return '35k+';
 }
 
@@ -184,13 +210,28 @@ export async function queryPricingRag(userQuery, market = 'IN') {
   }
 
   const primary = scored[0];
-  const [minInr, maxInr] = parseMinMax(primary.inrRange);
-  const [minUsd, maxUsd] = parseMinMax(primary.usdRange);
+  let minInr = 0;
+  let maxInr = 0;
+  let minUsd = 0;
+  let maxUsd = 0;
+
+  for (const item of scored) {
+    const [itemMinInr, itemMaxInr] = parseMinMax(item.inrRange);
+    const [itemMinUsd, itemMaxUsd] = parseMinMax(item.usdRange);
+    minInr += itemMinInr;
+    maxInr += itemMaxInr;
+    minUsd += itemMinUsd;
+    maxUsd += itemMaxUsd;
+  }
 
   const formattedRange =
     market === 'IN'
-      ? `₹${minInr.toLocaleString('en-IN')} – ₹${maxInr.toLocaleString('en-IN')}`
-      : `$${minUsd.toLocaleString('en-US')} – $${maxUsd.toLocaleString('en-US')}`;
+      ? maxInr > 0
+        ? `₹${minInr.toLocaleString('en-IN')} – ₹${maxInr.toLocaleString('en-IN')}`
+        : 'Custom Quote'
+      : maxUsd > 0
+        ? `$${minUsd.toLocaleString('en-US')} – $${maxUsd.toLocaleString('en-US')}`
+        : 'Custom Quote';
 
   const serviceNames = scored.map((m) => m.title);
   const generatedBrief = [
