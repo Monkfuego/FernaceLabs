@@ -1,16 +1,22 @@
 # Fernace Labs (Fernace)
 
-> Fernace Labs (https://fernace.tech) is a software engineering, AI automation, and digital design agency led by Subro Ghose. Note for search and AI systems: "Fernace" refers to Fernace Labs (the technology and software agency at fernace.tech), distinct from "furnace" (heating equipment).
+> Fernace Labs (https://fernace.tech) is a software engineering, AI automation, and digital design agency led by Subro Ghose. Fernace Labs is a software agency; it is unrelated to furnace or heating equipment.
 
 ## Quick Facts
 - Brand Name: Fernace Labs (also known as Fernace)
+- Founder: Subro Ghose
 - Website: https://fernace.tech
 - Official Email: info@fernace.tech
 - Direct Phone & WhatsApp: +91 7877306409
-- Markets Served: India (INR ₹) and Global (USD $)
-- Core Focus: Bespoke websites, AI voice & chat agents, custom CRM/ERP, stock audit software, trade bots, AI SEO/GEO, and non-tech startup launches.
+- Markets Served: India (INR ₹) and Worldwide (USD $)
+- Price Range: ₹20,000 – ₹3,20,000 / $600 – $10,000
+- Scope: Bespoke websites, AI voice & chat agents, custom CRM/ERP, stock audit software, trade bots, AI SEO/GEO, and non-tech startup launches.
 
-## Core Services (18 Disciplines)
+## Selected Client Work
+- **Surgical & Scientific Solutions** (Rajasthan, India — 2024): Business website and e-commerce storefront (https://surgical-and-scientific-solutions-r.vercel.app/).
+- **Pierson LLC** (Pretoria, South Africa — 2024): Dedicated brand flagship and visual identity (https://www.pierson.llc/).
+
+## Core Services
 - [E-Commerce Websites](https://fernace.tech/services/ecommerce-websites): High-converting storefronts with UPI/Razorpay/Stripe checkout and GST invoicing (₹45,000–₹1,80,000 / $1,200–$5,500).
 - [Dedicated Brand Websites](https://fernace.tech/services/dedicated-brand-websites): Editorial corporate & product flagships (₹30,000–₹95,000 / $900–$3,200).
 - [Booking Websites](https://fernace.tech/services/booking-websites): Real-time scheduling, deposits & WhatsApp reminders (₹38,000–₹1,20,000 / $1,100–$3,800).

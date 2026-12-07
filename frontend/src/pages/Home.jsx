@@ -9,6 +9,7 @@ import WebsitePreviews from '../components/WebsitePreviews';
 import Testimonials from '../components/Testimonials';
 import StudioProcess from '../components/StudioProcess';
 import FAQ from '../components/FAQ';
+import StudioEntityFacts from '../components/StudioEntityFacts';
 import CTA from '../components/CTA';
 
 const Home = () => {
@@ -42,6 +43,7 @@ const Home = () => {
       <Testimonials />
       <StudioProcess />
       <FAQ />
+      <StudioEntityFacts />
       <CTA />
     </div>
   );
