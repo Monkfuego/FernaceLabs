@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { submitInquiry } from '../utils/api';
 import { allExpertiseTags } from '../mockData';
 import RagScopeAssistant from '../components/RagScopeAssistant';
+import SeoHead from '../components/SeoHead';
 
 const BUDGET_OPTIONS = [
   { value: '20k-50k', label: '₹20k–₹50k / $600–$1.5k' },
@@ -132,6 +133,11 @@ const Contact = () => {
 
   return (
     <div className="page-contact-editorial">
+      <SeoHead
+        title="Contact & Start a Project — Fernace Labs"
+        description="Start a project with Fernace Labs. Call or WhatsApp +91 7877306409 or email info@fernace.tech."
+        path="/contact"
+      />
       <section className="contact-hero-editorial">
         <div className="container">
           <motion.div

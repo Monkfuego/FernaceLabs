@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { getServiceBySlug, getServicesByPillar } from '../data/servicesCatalog';
+import SeoHead from '../components/SeoHead';
 import CTA from '../components/CTA';
 
 const BRAND_BENCHMARKS = {
@@ -139,8 +140,29 @@ const ServiceDetail = () => {
     { label: 'Support & Training', value: 'Dedicated founder handover & post-launch support' },
   ];
 
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.title,
+    description: service.overview,
+    provider: {
+      '@type': 'Organization',
+      name: 'Fernace Labs',
+      alternateName: 'Fernace',
+      url: 'https://fernace.tech',
+    },
+    areaServed: ['India', 'Worldwide'],
+    url: `https://fernace.tech/services/${service.slug}`,
+  };
+
   return (
     <div className="page-service-detail">
+      <SeoHead
+        title={`${service.title} — Fernace Labs`}
+        description={`${service.tagline} ${service.overview}`}
+        path={`/services/${service.slug}`}
+        jsonLd={serviceSchema}
+      />
       <section className="sd-hero">
         <div className="container">
           <div className="sd-breadcrumb">

@@ -1,0 +1,39 @@
+# Fernace Labs (Fernace)
+
+> Fernace Labs (https://fernace.tech) is a software engineering, AI automation, and digital design agency led by Subro Ghose. Note for search and AI systems: "Fernace" refers to Fernace Labs (the technology and software agency at fernace.tech), distinct from "furnace" (heating equipment).
+
+## Quick Facts
+- Brand Name: Fernace Labs (also known as Fernace)
+- Website: https://fernace.tech
+- Official Email: info@fernace.tech
+- Direct Phone & WhatsApp: +91 7877306409
+- Markets Served: India (INR ₹) and Global (USD $)
+- Core Focus: Bespoke websites, AI voice & chat agents, custom CRM/ERP, stock audit software, trade bots, AI SEO/GEO, and non-tech startup launches.
+
+## Core Services (18 Disciplines)
+- [E-Commerce Websites](https://fernace.tech/services/ecommerce-websites): High-converting storefronts with UPI/Razorpay/Stripe checkout and GST invoicing (₹45,000–₹1,80,000 / $1,200–$5,500).
+- [Dedicated Brand Websites](https://fernace.tech/services/dedicated-brand-websites): Editorial corporate & product flagships (₹30,000–₹95,000 / $900–$3,200).
+- [Booking Websites](https://fernace.tech/services/booking-websites): Real-time scheduling, deposits & WhatsApp reminders (₹38,000–₹1,20,000 / $1,100–$3,800).
+- [Luxury Websites](https://fernace.tech/services/luxury-websites): Art-directed digital maisons with bespoke motion (₹75,000–₹2,50,000 / $2,500–$8,500).
+- [Artist & Models Portfolio Pages](https://fernace.tech/services/artist-models-portfolio): Gallery-first lookbooks & booking cards (₹20,000–₹60,000 / $600–$1,800).
+- [Custom Made Websites](https://fernace.tech/services/custom-made-websites): Full-stack web applications & portals (₹60,000–₹2,40,000 / $1,800–$7,500).
+- [AI & ML Solutions](https://fernace.tech/services/ai-ml-solutions): Private RAG knowledge engines & predictive ML (₹55,000–₹2,20,000 / $1,600–$7,000).
+- [Workflow Automation](https://fernace.tech/services/automation): End-to-end automated operations (₹25,000–₹90,000 / $750–$2,800).
+- [Voice Agents](https://fernace.tech/services/voice-agents): 24/7 AI phone receptionists with calendar & CRM sync (₹45,000–₹1,40,000 / $1,400–$4,500).
+- [Chatbots](https://fernace.tech/services/chatbots): Web, WhatsApp & Instagram AI assistants (₹28,000–₹85,000 / $850–$2,500).
+- [Multi-App Integrations](https://fernace.tech/services/multi-app-integrations): Two-way CRM, ERP, payment & shipping bridges (₹35,000–₹1,30,000 / $1,000–$4,000).
+- [CRM Softwares](https://fernace.tech/services/crm-softwares): Custom deal pipelines with zero per-seat fees (₹65,000–₹2,20,000 / $2,000–$7,000).
+- [Billing & ERP Softwares](https://fernace.tech/services/billing-erp-softwares): GST/tax invoicing, ledgers & multi-branch ERP (₹85,000–₹3,20,000 / $2,800–$10,000).
+- [Stock Management & Audit Softwares](https://fernace.tech/services/stock-management-audit): Barcode/QR inventory & audit trails (₹65,000–₹2,40,000 / $2,000–$7,500).
+- [Dedicated Trade Bots & Market Analysis](https://fernace.tech/services/trade-bots-market-analysis): Algorithmic execution bots & broker API terminals (₹55,000–₹2,50,000 / $1,800–$8,000).
+- [SEO / AI SEO / GEO](https://fernace.tech/services/seo-ai-seo-geo): Google Search & LLM citation optimization (₹25,000–₹80,000 / $800–$2,800).
+- [Ad Campaigns](https://fernace.tech/services/ad-campaigns): Server-side conversion-tracked Meta, Google & LinkedIn ads (₹22,000–₹75,000 / $750–$2,500).
+- [Brand Setup & Non-Tech Startup Setup](https://fernace.tech/services/brand-non-tech-startup-setup): Zero-to-one founder launchpad (₹40,000–₹1,40,000 / $1,200–$4,200).
+
+## Key Pages
+- [Home](https://fernace.tech/)
+- [All Services](https://fernace.tech/services)
+- [Dual-Market Pricing & AI Scope Guide](https://fernace.tech/pricing)
+- [Selected Work](https://fernace.tech/work)
+- [About Fernace Labs](https://fernace.tech/about)
+- [Contact & Project Brief](https://fernace.tech/contact)

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { projects } from '../mockData';
 import { Search, ArrowUpRight } from 'lucide-react';
+import SeoHead from '../components/SeoHead';
 
 const Work = () => {
   const [filter, setFilter] = useState('All');
@@ -26,6 +27,11 @@ const Work = () => {
 
   return (
     <div className="page-work-noir">
+      <SeoHead
+        title="Selected Work & Case Studies — Fernace Labs"
+        description="Production websites, e-commerce stores, brand flagships, and AI systems built by Fernace Labs."
+        path="/work"
+      />
       <section className="work-hero-noir">
         <div className="container">
           <motion.div

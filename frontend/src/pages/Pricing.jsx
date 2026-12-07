@@ -5,6 +5,7 @@ import { loadPricingKnowledgeBase } from '../utils/pricingRag';
 import { PILLARS } from '../data/servicesCatalog';
 import RagScopeAssistant from '../components/RagScopeAssistant';
 import BookingModal from '../components/BookingModal';
+import SeoHead from '../components/SeoHead';
 
 const Pricing = () => {
   const [market, setMarket] = useState('IN');
@@ -28,6 +29,11 @@ const Pricing = () => {
 
   return (
     <div className="page-pricing-noir">
+      <SeoHead
+        title="Pricing & AI Scope Guide — Fernace Labs"
+        description="Transparent India (INR) and Global (USD) pricing for websites, AI voice agents, CRM/ERP, stock audit, trade bots, and AI SEO/GEO."
+        path="/pricing"
+      />
       <section className="pricing-hero-noir">
         <div className="container">
           <div className="pricing-hero-top">

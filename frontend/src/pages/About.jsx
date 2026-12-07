@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Brain, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 import CTA from '../components/CTA';
+import SeoHead from '../components/SeoHead';
 
 const STUDIO_PILLARS = [
   {
@@ -34,6 +35,11 @@ const STUDIO_PILLARS = [
 const About = () => {
   return (
     <div className="page-about-noir">
+      <SeoHead
+        title="About Fernace Labs — Software & AI Studio"
+        description="Fernace Labs (fernace.tech) is a software, AI automation, and digital design studio led by Subro Ghose."
+        path="/about"
+      />
       <section className="about-hero-noir">
         <div className="container">
           <motion.div
